@@ -1,0 +1,54 @@
+{
+  "id": "4",
+  "type": "character",
+  "name": "sara",
+  "title": "",
+  "profile": {
+    "status": "",
+    "age": "15",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "",
+    "species": "",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "",
+    "weight": "",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "7",
+    "agility": "7",
+    "constitution": "7",
+    "dexterity": "6",
+    "intellect": "4",
+    "perception": "6",
+    "sanity": "6",
+    "charisma": "4",
+    "magic": "6"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": null,
+  "global_style": "", 
+  "palette": ["#10050F", "#230b1992", "#d7ae56", "#cc3784", "#ec2c9c", "#ff229b"]
+}

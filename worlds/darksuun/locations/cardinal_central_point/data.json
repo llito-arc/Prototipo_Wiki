@@ -1,0 +1,29 @@
+{
+  "id": "01",
+  "type": "lore",
+  "name": "Cardinal Central Point",
+  "sections": [
+    {
+      "layout": "hero",
+      "title": "A r t i f a c t s",
+      "images": ["bg1.png"],
+      "background": "bg1.png",
+      "text": ["Texto introductorio de la primera sección..."]
+    },
+    {
+      "layout": "split-right",
+      "images": ["img2.png"],
+      "background": "bg2.png",
+      "text": ["Artifacts encompass a wide variety of objects created, for the most part, by intelligent life forms native to the Crater. These objects may originate from past eras or from the present, and their age does not necessarily determine their complexity or functionality.",
+    "Artifacts serve a broad range of purposes: from utilitarian tools, measuring instruments, and survival devices, to ritual mechanisms, weaponry, containment systems, or technologies whose exact purpose has yet to be determined. Some artifacts remain active or partially operational, while others have become inert due to the passage of time or the extreme environmental conditions.",
+  "When artifacts originate from an ancient era or exhibit a state of fossilization or semi-fossilization, they are commonly referred to as relics. These relics may be found embedded in rock, salt, ash, or other Crater sediments, as well as within ruins and other regions of the netherworld, and their extraction is often difficult without causing damage. In certain cases, fossilization has helped preserve internal or energetic structures that would otherwise have completely degraded, although relics with a high fossilization ratio are generally considered unusable.",
+"Typically, artifacts are constructed from materials native to the Crater, adapted to its climate, gravity, and specific chemical conditions. However, this is not an absolute requirement: artifacts composed of materials foreign to the environment have been documented, suggesting trade, interregional migration, or the presence of external explorers and entities. Such objects often display anomalous behavior or an unusual resistance to the natural processes of the Crater.",
+"Due to their diversity and potential risk, artifacts are usually classified and cataloged before any attempt at activation, transportation, or prolonged study."]
+    }
+  ],
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": null,
+  "global_style": "", 
+  "palette": ["#12372A", "#1B5E20", "#2E7D32", "#43A047", "#81C784", "#E8F5E9"]
+}

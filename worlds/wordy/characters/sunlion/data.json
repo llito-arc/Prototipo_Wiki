@@ -1,0 +1,52 @@
+{
+  "id": "12",
+  "type": "character",
+  "name": "Sunlion",
+  "title": "Starchild",
+  "profile": {
+    "status": "alive",
+    "age": "12",
+    "date_of_birth": "unknown",
+    "place_of_birth": "far of the the visible universe's bounds",
+    "gender": "male",
+    "species": "vessel",
+    "occupation": "",
+    "family": "llito"
+  },
+  "appearance": {
+    "height": "140",
+    "weight": "35",
+    "blood_type": "",
+    "hair": "yellow",
+    "eyes": "brown",
+    "skin": "fluffy, warm emmiting, yellow",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "very friendly and energetic, childlike, curious, playful",
+    "energy_levels": "high",
+    "motivation": "play and have fun",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": "yellow"
+  },
+  "combat": {
+    "weapons": "magic",
+    "gear": "the torus",
+    "skills": "magic, atomic manipulation, energy manipulation, slight flight,"
+  },
+  "stats": {
+    "strength": "7",
+    "agility": "6",
+    "constitution": "8",
+    "dexterity": "6",
+    "intellect": "6",
+    "perception": "8",
+    "sanity": "4",
+    "charisma": "6",
+    "magic": "9"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": ""
+}

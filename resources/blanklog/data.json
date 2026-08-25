@@ -1,0 +1,33 @@
+{
+  "id": "",
+  "type": "lore",
+  "name": "",
+  "sections": [
+    {
+      "layout": "",
+      "title": "",
+      "images": [""],
+      "background": "",
+      "text": []
+    },
+    {
+      "layout": "",
+      "title": "",
+      "images": [""],
+      "background": "",
+      "text": []
+    },
+    {
+      "layout": "",
+      "title": "",
+      "images": [""],
+      "background": "",
+      "text": []
+    }
+  ],
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": null,
+  "global_style": "", 
+  "palette": []
+}

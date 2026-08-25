@@ -1,0 +1,52 @@
+{
+  "id": "1",
+  "type": "character",
+  "name": "Nathan",
+  "title": "chud",
+  "profile": {
+    "status": "alive",
+    "age": "14",
+    "date_of_birth": "unknown",
+    "place_of_birth": "cardinal central point",
+    "gender": "male",
+    "species": "vessel",
+    "occupation": "",
+    "family": "none"
+  },
+  "appearance": {
+    "height": "160",
+    "weight": "55",
+    "blood_type": "",
+    "hair": "black",
+    "eyes": "black",
+    "skin": "pale, soft",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "sword",
+    "gear": "none",
+    "skills": "shadowclone, shadowwhip, shadowroots, shadowshield, lightflowers. lightstrings, lightwings, lightspeed"
+  },
+  "stats": {
+    "strength": "4",
+    "agility": "4",
+    "constitution": "3",
+    "dexterity": "5",
+    "intellect": "5",
+    "perception": "5",
+    "sanity": "4",
+    "charisma": "3",
+    "magic": "6"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": ""
+}

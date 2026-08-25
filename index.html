@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Wiki Prototype</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div id="sidebar">
+        <!-- Borramos el botón. Dejamos un título bonito -->
+        <div class="sidebar-header">
+            <h3 style="color: white; text-align: center; margin: 0;">DARKSUN WIKI</h3>
+        </div>
+        <ul id="fileList"></ul>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="content" class="theme-target">
+        <div id="welcome">
+            <h2 style="color: var(--accent);">Sistema Conectado</h2>
+            <p>La base de datos local ha sido cargada correctamente.</p>
+            <p>Selecciona una entrada en el menú lateral para explorar el lore.</p>
+        </div>
+
+        <div id="entryView" class="hidden">
+            <h1 id="entryTitle"></h1>
+            <div id="entryData" class="data-grid"></div>
+            
+            <h2>Image Gallery</h2>
+            <div id="entryGallery" class="gallery"></div>
+        </div>
+    </div>
+
+    <!-- Módulos Independientes -->
+    <script src="js/modules/themeManager.js"></script>
+    <script src="js/modules/radarChart.js"></script>
+    <script src="js/modules/lightbox.js"></script>
+    <script src="js/modules/gallery.js"></script>
+    <script src="js/modules/sidebar.js"></script>
+    <script src="js/modules/referenceViewer.js"></script>
+    <script src="js/modules/dataGrid.js"></script>
+    
+    
+    <script src="js/templatepages/lore.js"></script>
+    <script src="js/templatepages/character.js"></script>
+    <script src="js/templatepages/home.js"></script>
+    <script src="js/templatepages/database.js"></script>
+    
+
+    <!-- Orquestador y App -->
+    <script src="js/modules/editor.js"></script>
+    <script src="js/uiRenderer.js"></script>
+    <script src="js/app.js"></script>
+    
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+{
+  "id": "3",
+  "type": "character",
+  "name": "Rotes Mandallion Katakokino",
+  "title": "",
+  "profile": {
+    "status": "",
+    "age": "",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "",
+    "species": "",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "",
+    "weight": "",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": 4,
+    "agility": 7,
+    "constitution": 4,
+    "dexterity": 7,
+    "intellect": 5,
+    "perception": 5,
+    "sanity": 5,
+    "charisma": 6,
+    "magic": 0
+  },
+  "extra_trivia": [
+  ],
+  "notes": "",
+  "developer_comments": null,
+  "global_style": "",
+  "palette": ["#10050F", "#230b1992", "#Bf1F4f", "#B51F42", "#E84A61", "#fF4F7F"]
+}
