@@ -4,8 +4,12 @@
  */
 const LoreTemplate = {
     render(container, entry) {
-        let contentHTML = '';
-
+        let contentHTML = `
+            <button id="btn-edit-lore" style="position: absolute; top: 20px; right: 30px; z-index: 100; background: rgba(0,0,0,0.4); border: 1px solid #555; color: #aaa; padding: 6px 12px; border-radius: 6px; cursor: pointer; backdrop-filter: blur(4px); font-size: 0.85rem; transition: all 0.3s; font-family: sans-serif;">
+                Edit
+            </button>
+        `;
+        
         // ¡EL FIX!: Función rastreadora. Junta todas las imágenes que el servidor ha encontrado.
         const allImgs = [...(entry.images || []), ...(entry.references || [])];
         if (entry.portrait) allImgs.push(entry.portrait);
@@ -22,7 +26,14 @@ const LoreTemplate = {
         // Procesar las secciones
         if (entry.data.sections && Array.isArray(entry.data.sections)) {
             entry.data.sections.forEach(section => {
-                const textHTML = (section.text || []).map(p => `<p>${p}</p>`).join('');
+                // --- PARCHE DE COMPATIBILIDAD (Arrays antiguos vs Strings nuevos) ---
+                let rawText = section.text || '';
+                if (Array.isArray(rawText)) {
+                    rawText = rawText.join('\n\n'); // Si es viejo, lo unimos con saltos de línea
+                }
+                
+                // Ahora sí, se lo pasamos a marked con total seguridad
+                const textHTML = rawText ? marked.parse(rawText) : '';
                 
                 // Imágenes de la sección usando el rastreador
                 const validImages = (section.images || []).filter(img => img.trim() !== '');
@@ -44,7 +55,7 @@ const LoreTemplate = {
                     }
                 }
 
-               // Generar el bloque...
+                // Generar el bloque...
                 if (section.layout === 'hero') {
                     contentHTML += `
                         <div class="lore-block hero-block" style="${bgStyle}">
@@ -53,12 +64,13 @@ const LoreTemplate = {
                         </div>
                     `;
                 } else {
-                    // ¡NUEVO!: Diseño envolvente (Wrap Layout)
                     contentHTML += `
-                        <div class="lore-block wrap-block clearfix" style="${bgStyle}">
-                            ${imagesHTML ? `<div class="wrap-images-col">${imagesHTML}</div>` : ''}
-                            ${titleHTML}
-                            <div class="lore-text">${textHTML}</div>
+                        <div class="lore-block split-block" style="${bgStyle}">
+                            <div class="split-images-col">${imagesHTML}</div>
+                            <div class="split-text-col">
+                                ${titleHTML}
+                                <div class="lore-text">${textHTML}</div>
+                            </div>
                         </div>
                     `;
                 }
@@ -87,22 +99,10 @@ const LoreTemplate = {
                 .hero-images img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
                 .hero-title { position: relative; z-index: 2; font-size: 4rem; color: #fff; text-shadow: 2px 4px 15px rgba(0,0,0,1); font-weight: 900; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
                 
-                /* WRAP BLOCK (Texto envolviendo la imagen) */
-                .wrap-block { display: block; background-color: var(--bg-panel, #1e1e1e); }
-                
-                .wrap-images-col { 
-                    float: left; /* Esto hace que la imagen flote a la izquierda y el texto la envuelva */
-                    width: 40%; 
-                    min-width: 250px; 
-                    max-width: 450px; 
-                    margin: 0 35px 15px 0; /* Margen a la derecha y abajo para que el texto no se pegue */
-                    display: flex; 
-                    flex-direction: column; 
-                    gap: 15px; 
-                }
-                
-                /* Truco Clearfix: Evita que la imagen se salga del fondo oscuro si el texto es muy corto */
-                .clearfix::after { content: ""; display: table; clear: both; }
+                /* SPLIT BLOCK */
+                .split-block { display: flex; gap: 40px; align-items: stretch; background-color: var(--bg-panel, #1e1e1e); }
+                .split-images-col { flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 350px; }
+                .split-text-col { flex: 2; display: flex; flex-direction: column; justify-content: center; }
                 
                 .lore-img { width: 100%; border-radius: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); object-fit: cover; }
                 .lore-section-title { margin-top: 0; text-transform: uppercase; letter-spacing: 2px; color: var(--accent, #569cd6); font-weight: 800; font-size: 2rem; border-bottom: 2px solid var(--border); padding-bottom: 10px; text-shadow: 1px 1px 4px rgba(0,0,0,0.5); }
@@ -125,5 +125,27 @@ const LoreTemplate = {
                 ${extraHTML}
             </div>
         `;
+        // ========================================================
+        // 2. ACTIVAR EL EVENTO DE EDICIÓN
+        // ========================================================
+        const editBtn = document.getElementById('btn-edit-lore');
+        if (editBtn) {
+            // Efecto Hover
+            editBtn.addEventListener('mouseover', () => {
+                editBtn.style.background = 'rgba(255,255,255,0.1)';
+                editBtn.style.color = '#fff';
+                editBtn.style.borderColor = 'var(--accent, #fff)';
+            });
+            editBtn.addEventListener('mouseout', () => {
+                editBtn.style.background = 'rgba(0,0,0,0.4)';
+                editBtn.style.color = '#aaa';
+                editBtn.style.borderColor = '#555';
+            });
+            
+            // Clic para abrir el Editor Universal
+            editBtn.addEventListener('click', () => {
+                CharacterEditor.open(entry, container);
+            });
+        }
     }
 };

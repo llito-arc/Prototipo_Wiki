@@ -1,0 +1,54 @@
+{
+  "id": "6",
+  "type": "character",
+  "name": "ganymede",
+  "title": "the ancient",
+  "profile": {
+    "status": "alive",
+    "age": "344",
+    "date_of_birth": "",
+    "place_of_birth": "netherworld",
+    "gender": "male",
+    "species": "dragon",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "266",
+    "weight": "173",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "magenta",
+    "skin": "pale purple",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "magic",
+    "gear": "katana",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "11",
+    "agility": "8",
+    "constitution": "13",
+    "dexterity": "7",
+    "intellect": "10",
+    "perception": "11",
+    "sanity": "7",
+    "charisma": "5",
+    "magic": "15"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": []
+}

@@ -46,7 +46,11 @@
     "charisma": "3",
     "magic": "6"
   },
-  "extra_trivia": [],
+  "extra_trivia": [
+    "-"
+  ],
   "notes": "",
-  "developer_comments": ""
+  "developer_comments": "",
+  "global_style": "",
+  "palette": []
 }
