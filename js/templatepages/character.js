@@ -124,9 +124,12 @@ const CharacterTemplate = {
             </div>
 
             <!-- BLOQUE 2: TÍTULO -->
+            <button id="btn-edit-character" style="position: absolute; top: 20px; right: 30px; z-index: 100; background: rgba(0,0,0,0.4); border: 1px solid #555; color: #aaa; padding: 6px 12px; border-radius: 6px; cursor: pointer; backdrop-filter: blur(4px); font-size: 0.85rem; transition: all 0.3s; font-family: sans-serif;">
+                Edit
+            </button>
+            
             <div class="char-title-row">
                 <h1 style="margin: 0; font-size: 2.5em; letter-spacing: 2px;">${title}</h1>
-                <button id="btn-edit-character" class="btn-edit">Edit</button>
             </div>
 
             <!-- BLOQUE 3: CUERPO (Reference, Stats y Data) -->
@@ -166,9 +169,23 @@ const CharacterTemplate = {
             document.getElementById('radar-injection-point').style.display = 'none';
         }
 
-        // 5. Evento de Edición
-        document.getElementById('btn-edit-character').addEventListener('click', () => {
-            CharacterEditor.open(entry, container);
-        });
+        // 5. Evento de Edición (Con efectos Hover)
+        const editBtn = document.getElementById('btn-edit-character');
+        if (editBtn) {
+            editBtn.addEventListener('mouseover', () => {
+                editBtn.style.background = 'rgba(255,255,255,0.1)';
+                editBtn.style.color = '#fff';
+                editBtn.style.borderColor = 'var(--accent, #fff)';
+            });
+            editBtn.addEventListener('mouseout', () => {
+                editBtn.style.background = 'rgba(0,0,0,0.4)';
+                editBtn.style.color = '#aaa';
+                editBtn.style.borderColor = '#555';
+            });
+            
+            editBtn.addEventListener('click', () => {
+                CharacterEditor.open(entry, container);
+            });
+        }
     }
 };

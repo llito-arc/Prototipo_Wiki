@@ -3,7 +3,7 @@
  * Renderiza páginas narrativas leyendo bloques y fondos personalizados.
  */
 const LoreTemplate = {
-    render(container, entry) {
+    render(entry, container) {
         let contentHTML = `
             <button id="btn-edit-lore" style="position: absolute; top: 20px; right: 30px; z-index: 100; background: rgba(0,0,0,0.4); border: 1px solid #555; color: #aaa; padding: 6px 12px; border-radius: 6px; cursor: pointer; backdrop-filter: blur(4px); font-size: 0.85rem; transition: all 0.3s; font-family: sans-serif;">
                 Edit
