@@ -11,9 +11,14 @@
 
     <!-- Sidebar Navigation -->
     <div id="sidebar">
-        <!-- Borramos el botón. Dejamos un título bonito -->
         <div class="sidebar-header">
             <h3 style="color: white; text-align: center; margin: 0;">DARKSUN WIKI</h3>
+            
+            <!-- NUEVO BOTÓN DE CREACIÓN -->
+            <button class="btn" style="width: 100%; margin-top: 15px; background: var(--accent); color: var(--bg-dark);" onclick="EntryCreator.openModal()">
+                + New Entry
+            </button>
+            
         </div>
         <ul id="fileList"></ul>
     </div>
@@ -36,6 +41,7 @@
     </div>
 
     <!-- Módulos Independientes -->
+    <script src="js/supervisor.js"></script> <!-- Ajusta la ruta si es necesario -->
     <script src="js/modules/themeManager.js"></script>
     <script src="js/modules/radarChart.js"></script>
     <script src="js/modules/lightbox.js"></script>
@@ -43,10 +49,10 @@
     <script src="js/modules/sidebar.js"></script>
     <script src="js/modules/referenceViewer.js"></script>
     <script src="js/modules/dataGrid.js"></script>
-    
-    
+    <script src="js/modules/creator.js"></script>
     <script src="js/templatepages/lore.js"></script>
     <script src="js/templatepages/character.js"></script>
+    
     <script src="js/templatepages/home.js"></script>
     <script src="js/templatepages/database.js"></script>
     

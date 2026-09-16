@@ -1,0 +1,54 @@
+{
+  "id": "82f005c5",
+  "type": "character",
+  "name": "Hanao",
+  "title": "",
+  "profile": {
+    "status": "dead",
+    "age": "15",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "female",
+    "species": "feline",
+    "occupation": "caverider",
+    "family": ""
+  },
+  "appearance": {
+    "height": "146",
+    "weight": "34",
+    "blood_type": "",
+    "hair": "long, black spiky",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "3",
+    "agility": "7",
+    "constitution": "3",
+    "dexterity": "6",
+    "intellect": "6",
+    "perception": "7",
+    "sanity": "3",
+    "charisma": "3",
+    "magic": "0"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": []
+}

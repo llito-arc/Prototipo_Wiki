@@ -1,0 +1,61 @@
+{
+  "id": "c0b278a1",
+  "type": "character",
+  "name": "Leonelias",
+  "title": "Academic",
+  "profile": {
+    "status": "Alive",
+    "age": "33",
+    "date_of_birth": "22/01",
+    "place_of_birth": "netherworld",
+    "gender": "male",
+    "species": "lion",
+    "occupation": "professor",
+    "family": ""
+  },
+  "appearance": {
+    "height": "222",
+    "weight": "125",
+    "blood_type": "",
+    "hair": "golden and white",
+    "eyes": "brilliant gold",
+    "skin": "fluffy and soft",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "medium",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "8",
+    "agility": "6",
+    "constitution": "7",
+    "dexterity": "6",
+    "intellect": "9",
+    "perception": "8",
+    "sanity": "7",
+    "charisma": "6",
+    "magic": "10"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#221B10",
+    "#49381F",
+    "#806B37",
+    "#D8B76A",
+    "#FFE7A8",
+    "#FFF3CB"
+  ]
+}

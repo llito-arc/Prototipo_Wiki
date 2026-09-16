@@ -1,5 +1,5 @@
 {
-  "id": "1",
+  "id": "fed98b1f",
   "type": "character",
   "name": "Nathan",
   "title": "chud",
@@ -52,5 +52,5 @@
   "notes": "",
   "developer_comments": "",
   "global_style": "",
-  "palette": []
+  "palette": ["#191919", "#363636", "#909090", "#9c9c9c", "#dfdfdf"]
 }

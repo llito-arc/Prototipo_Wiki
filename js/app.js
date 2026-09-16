@@ -115,6 +115,9 @@ function fallbackToHome() {
 // ====================================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
+    // EL ARREGLO: Añadimos 'await' para que la app no arranque hasta tener el diccionario
+    if (typeof Supervisor !== 'undefined') await Supervisor.init();
+
     try {
         const response = await fetch(`/api/wiki-index?t=${Date.now()}`);
         if (!response.ok) throw new Error(`HTTP error ${response.status}`);
@@ -136,6 +139,22 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <p style="color: #888;">Asegúrate de que el servidor Node.js (server.js) está funcionando en la terminal.</p>
                 </div>
             `;
+        }
+    }
+});
+
+// ====================================================================
+// 4. INTERCEPCIÓN DE ENLACES DEL SUPERVISOR
+// ====================================================================
+document.body.addEventListener('click', (e) => {
+    // Busca si el clic ocurrió sobre (o dentro de) un enlace mágico
+    const link = e.target.closest('.wiki-link');
+    if (link) {
+        e.preventDefault(); 
+        const targetPath = link.getAttribute('data-path');
+        if (targetPath) {
+            // Inyectamos la ruta en el hash, lo que dispara tu handleRoute() automáticamente
+            window.location.hash = targetPath;
         }
     }
 });

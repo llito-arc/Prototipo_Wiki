@@ -5,9 +5,10 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-
+const { exec } = require('child_process');
 const app = express();
 const PORT = 3000;
+const crypto = require('crypto');
 
 // Serve static files (HTML, CSS, JS, and images)
 app.use(express.static(__dirname));
@@ -199,7 +200,7 @@ app.get('/api/entry', (req, res) => {
 });
 
 // --- NUEVO: Middleware para que Express entienda los datos JSON que mande el frontend ---
-app.use(express.json());
+app.use(express.json({ limit: '500mb' }));
 
 // --- NUEVO ENDPOINT: Guardar datos editados ---
 app.post('/api/save-entry', (req, res) => {
@@ -314,10 +315,261 @@ app.post('/api/save-gallery', (req, res) => {
     }
 });
 
+// --- TEMPORARY MIGRATION SCRIPT ---
+// Run once via browser to replace simple numeric IDs with unique hashes
+app.get('/api/migrate-ids', (req, res) => {
+    const baseDir = path.join(__dirname, 'worlds');
+    let updated = 0;
+
+    const scanDir = (currentPath) => {
+        const files = fs.readdirSync(currentPath);
+        for (const file of files) {
+            const fullPath = path.join(currentPath, file);
+            if (fs.statSync(fullPath).isDirectory()) {
+                scanDir(fullPath);
+            } else if (file === 'data.json') {
+                let data = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+                
+                // If the id is short (like "1" or "12") or missing, generate a new hash
+                if (!data.id || data.id.length < 8) {
+                    data.id = crypto.randomBytes(4).toString('hex'); // Generates e.g., "4f2a9b1c"
+                    fs.writeFileSync(fullPath, JSON.stringify(data, null, 2), 'utf-8');
+                    updated++;
+                }
+            }
+        }
+    };
+
+    try {
+        scanDir(baseDir);
+        res.json({ success: true, entriesUpdated: updated });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// --- CREADOR 1: Obtener carpetas destino disponibles ---
+app.get('/api/folders', (req, res) => {
+    let folders = [];
+    // Escaneamos solo dentro de 'worlds' para no ensuciar
+    function scanFolders(dir) {
+        if (!fs.existsSync(dir)) return;
+        const items = fs.readdirSync(dir);
+        items.forEach(item => {
+            const fullPath = path.join(dir, item);
+            if (fs.statSync(fullPath).isDirectory()) {
+                // Filtramos carpetas internas de entradas (como 'imagenes')
+                if (!fs.existsSync(path.join(fullPath, 'data.json'))) {
+                    folders.push(path.relative(__dirname, fullPath).replace(/\\/g, '/'));
+                    scanFolders(fullPath); // Seguir buceando
+                }
+            }
+        });
+    }
+    scanFolders(path.join(__dirname, 'worlds'));
+    res.json(folders);
+});
+
+// --- CREADOR 1.5: Calculate the next available numeric ID ---
+app.get('/api/next-id', (req, res) => {
+    const { dir } = req.query;
+    // Fallback without leading zero
+    if (!dir) return res.json({ nextId: "1" });
+
+    const parentPath = path.join(__dirname, dir);
+    let maxNumericId = 0;
+
+    if (fs.existsSync(parentPath)) {
+        const siblingFolders = fs.readdirSync(parentPath);
+        siblingFolders.forEach(folder => {
+            const siblingDataPath = path.join(parentPath, folder, 'data.json');
+            if (fs.existsSync(siblingDataPath)) {
+                try {
+                    const siblingData = JSON.parse(fs.readFileSync(siblingDataPath, 'utf-8'));
+                    const numId = parseInt(siblingData.id, 10);
+                    if (!isNaN(numId) && numId > maxNumericId) {
+                        maxNumericId = numId;
+                    }
+                } catch (e) {}
+            }
+        });
+    }
+    
+    // THE FIX: Removed .padStart(2, '0') to keep the number clean (e.g., "1", "2", "10")
+    res.json({ nextId: String(maxNumericId + 1) });
+});
+
+// --- CREATOR 2: Generate base structure ---
+app.post('/api/create-entry', (req, res) => {
+    const { type, parentDir, folderName } = req.body;
+
+    if (!parentDir || !folderName) return res.status(400).json({ error: "Missing data" });
+
+    const newDirPath = path.join(__dirname, parentDir, folderName);
+
+    if (fs.existsSync(newDirPath)) {
+        return res.status(400).json({ error: "A folder with this name already exists at the destination." });
+    }
+
+    try {
+        fs.mkdirSync(newDirPath, { recursive: true });
+        fs.mkdirSync(path.join(newDirPath, 'images'), { recursive: true });
+
+        const templateFolder = type === 'character' ? 'blankchar' : 'blanklog';
+        const templatePath = path.join(__dirname, 'resources', templateFolder, 'data.json');
+        
+        let data = {};
+        if (fs.existsSync(templatePath)) {
+            data = JSON.parse(fs.readFileSync(templatePath, 'utf-8'));
+        }
+
+        // NEW: Generate the immutable ID automatically. No numeric sequence needed.
+        data.id = crypto.randomBytes(4).toString('hex');
+        
+        // Use capitalized folder name as base name (e.g. sunlion -> Sunlion)
+        data.name = folderName.charAt(0).toUpperCase() + folderName.slice(1);
+        data.type = type;
+
+        fs.writeFileSync(path.join(newDirPath, 'data.json'), JSON.stringify(data, null, 2), 'utf-8');
+
+        res.json({ success: true, path: `${parentDir}/${folderName}` });
+    } catch (error) {
+        console.error("[Server] Error creating entry:", error);
+        res.status(500).json({ error: "Internal error creating files" });
+    }
+});
+
+
+// --- CREATOR 3: Bulk image upload (Base64) ---
+app.post('/api/upload-bulk', (req, res) => {
+    const { targetPath, images } = req.body;
+    
+    if (!targetPath || !images || !Array.isArray(images)) {
+        return res.status(400).json({ error: "Invalid data" });
+    }
+
+    const dir = path.join(__dirname, targetPath);
+    
+    // THE FIX: If the directory doesn't exist, create it instead of throwing an error
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+
+    try {
+        images.forEach(img => {
+            const base64Data = img.data.replace(/^data:image\/\w+;base64,/, "");
+            const buffer = Buffer.from(base64Data, 'base64');
+            fs.writeFileSync(path.join(dir, img.filename), buffer);
+        });
+        res.json({ success: true });
+    } catch (error) {
+        console.error("[Server] Error saving images:", error);
+        res.status(500).json({ error: "Error saving images." });
+    }
+});
+
+app.post('/api/open-folder', (req, res) => {
+    const { targetPath } = req.body;
+    if (!targetPath) return res.status(400).json({ error: "Missing path" });
+
+    const dir = path.join(__dirname, targetPath);
+    
+    // Create the directory if it doesn't exist to prevent crashes
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+    // Determine the correct command based on the Operating System
+    let command = '';
+    if (process.platform === 'win32') {
+        // THE FIX: Windows prevents background apps from stealing focus. 
+        // We use PowerShell to explicitly force a new Explorer process in the foreground.
+        command = `powershell.exe -Command "Start-Process explorer.exe -ArgumentList '\\"${dir}\\"' -WindowStyle Normal"`;
+    } else if (process.platform === 'darwin') {
+        command = `open "${dir}"`;           // macOS
+    } else {
+        command = `xdg-open "${dir}"`;       // Linux
+    }
+
+    // Execute the OS command
+    exec(command, (err) => {
+        if (err) {
+            console.error("[Server] Error opening folder:", err);
+            return res.status(500).json({ error: "Could not open folder" });
+        }
+        res.json({ success: true });
+    });
+});
+
+// --- SUPERVISOR: Build Global Dictionary ---
+// Run once via browser to generate resources/global-index.json
+app.get('/api/build-dictionary', (req, res) => {
+    const baseDir = path.join(__dirname, 'worlds');
+    const resourcesDir = path.join(__dirname, 'resources');
+    const dictPath = path.join(resourcesDir, 'global-index.json');
+    
+    let dictionary = {};
+
+    // Ensure resources folder exists
+    if (!fs.existsSync(resourcesDir)) {
+        fs.mkdirSync(resourcesDir, { recursive: true });
+    }
+
+    const scanDir = (currentPath) => {
+        const files = fs.readdirSync(currentPath);
+        for (const file of files) {
+            const fullPath = path.join(currentPath, file);
+            
+            if (fs.statSync(fullPath).isDirectory()) {
+                scanDir(fullPath); // Recursive call for subfolders
+            } else if (file === 'data.json') {
+                let data = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+                
+                // The key is the folder name in lowercase
+                const folderName = path.basename(currentPath).toLowerCase();
+                
+                if (data.id) {
+                    // We save the ID, the properly capitalized name, and the relative path for easy linking
+                    // e.g. "worlds/darksuun/characters/sunlion"
+                    const relativePath = currentPath.split(path.sep).join('/').split('worlds/')[1];
+                    
+                    dictionary[folderName] = {
+                        id: data.id,
+                        name: data.name,
+                        path: `worlds/${relativePath}`
+                    };
+                }
+            }
+        }
+    };
+
+    try {
+        scanDir(baseDir);
+        fs.writeFileSync(dictPath, JSON.stringify(dictionary, null, 2), 'utf-8');
+        res.json({ 
+            success: true, 
+            message: "Dictionary built successfully", 
+            entries: Object.keys(dictionary).length 
+        });
+    } catch (e) {
+        console.error("[Server] Error building dictionary:", e);
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// --- SUPERVISOR: Fetch Global Dictionary ---
+app.get('/api/dictionary', (req, res) => {
+    const dictPath = path.join(__dirname, 'resources', 'global-index.json');
+    if (fs.existsSync(dictPath)) {
+        res.sendFile(dictPath);
+    } else {
+        res.json({}); // Return empty if it doesn't exist yet
+    }
+});
+
 // Start the server
 app.listen(PORT, () => {
     console.log(`\n=========================================`);
     console.log(`Server is running!`);
-    console.log(`Open your browser at: http://localhost:${PORT}`);
+    console.log(`allocated instance: http://localhost:${PORT}`);
     console.log(`=========================================\n`);
 });

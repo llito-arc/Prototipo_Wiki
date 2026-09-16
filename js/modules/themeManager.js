@@ -12,7 +12,6 @@ const ThemeManager = {
         const data = entry.data || {};
 
         // PHASE 3: Global Style (Highest Priority)
-        // Checks if the JSON has a field like: "global_style": "/resources/themes/dark_fantasy.js"
         if (data.global_style) {
             console.log(`[Theme] Phase 3: Loading Global Style -> ${data.global_style}`);
             this.loadDynamicScript(data.global_style);
@@ -22,13 +21,11 @@ const ThemeManager = {
         // PHASE 2: Advanced Local Style (style.js inside the entry's folder)
         if (entry.hasCustomStyle) {
             console.log(`[Theme] Phase 2: Loading Advanced Local Style -> ${entry.id}/style.js`);
-            // Creates a path like "/characters/rufus/style.js"
             this.loadDynamicScript(`/${entry.id}/style.js`);
             return;
         }
 
         // PHASE 1: Simple Palette
-        // Checks if the JSON has a palette array: "palette": ["#ff0000", "#00ff00"]
         if (data.palette && Array.isArray(data.palette) && data.palette.length > 0) {
             console.log(`[Theme] Phase 1: Applying Simple Palette`);
             this.applySimplePalette(data.palette);
@@ -37,7 +34,6 @@ const ThemeManager = {
 
         // PHASE 0: Default
         console.log(`[Theme] Phase 0: Using Default Base Theme`);
-        // Do nothing, resetTheme() already set the default colors.
     },
 
     resetTheme() {
@@ -46,8 +42,6 @@ const ThemeManager = {
             window.unmountCustomTheme = undefined; 
         }
 
-        // Simplemente borramos la etiqueta <style> dinámica. 
-        // Todo volverá a la Fase 0 automáticamente.
         const styleTag = document.getElementById('dynamic-theme-vars');
         if (styleTag) styleTag.remove();
     },
@@ -71,12 +65,9 @@ const ThemeManager = {
 
     async loadDynamicScript(scriptPath) {
         try {
-            // Descargamos el archivo como texto plano
             const response = await fetch(`${scriptPath}?t=${new Date().getTime()}`);
             if (response.ok) {
                 const code = await response.text();
-                // MAGIA: new Function() crea una "burbuja" aislada automáticamente
-                // El código se ejecuta de forma segura sin contaminar el entorno global
                 const executeTheme = new Function(code);
                 executeTheme();
             }
@@ -86,13 +77,15 @@ const ThemeManager = {
     },
 
     applySimplePalette(palette) {
+        // Asignamos las variables usando el Array, pero añadiendo un color por defecto (||)
+        // Esto evita que el CSS colapse si el array del JSON solo tiene 2 o 3 colores en lugar de 6.
         this.injectThemeVars({
-            '--bg-dark': palette[0],
-            '--bg-panel': palette[1],
-            '--accent': palette[2],
-            '--text-main': palette[3],
-            '--border': palette[4],
-            '--text-value': palette[5]
+            '--bg-dark':    palette[0] || '#0a0a0a', // Índice 0: Fondo base de toda la pantalla
+            '--bg-panel':   palette[1] || '#1e1e1e', // Índice 1: Fondo de las tarjetas/secciones de contenido
+            '--accent':     palette[2] || '#4caf50', // Índice 2: Títulos, botones, bordes importantes
+            '--text-main':  palette[3] || '#eeeeee', // Índice 3: Color principal de los párrafos
+            '--border':     palette[4] || '#333333', // Índice 4: Líneas divisorias sutiles
+            '--text-value': palette[5] || palette[2] || '#ffffff' // Índice 5: Números/Estadísticas (usa el acento si falta)
         });
     }
 };

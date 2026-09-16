@@ -1,7 +1,7 @@
 {
-  "id": "",
-  "type": "",
-  "name": "",
+  "id": "126d46ec",
+  "type": "character",
+  "name": "Uroboro",
   "title": "",
   "profile": {
     "status": "",
@@ -48,7 +48,7 @@
   },
   "extra_trivia": [],
   "notes": "",
-  "developer_comments": null,
-  "global_style": "", 
-  "palette": []
+  "developer_comments": "",
+  "global_style": "",
+  "palette": ["#06131F", "#0a243357", "#166481", "#187893", "#187A8C"]
 }

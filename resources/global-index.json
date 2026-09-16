@@ -1,0 +1,57 @@
+{
+  "adair": {
+    "id": "06417b18",
+    "name": "",
+    "path": "worlds/darksuun/characters/adair"
+  },
+  "ganymede": {
+    "id": "278a4cf5",
+    "name": "ganymede",
+    "path": "worlds/darksuun/characters/ganymede"
+  },
+  "hanao": {
+    "id": "82f005c5",
+    "name": "Hanao",
+    "path": "worlds/darksuun/characters/hanao"
+  },
+  "leonelias": {
+    "id": "c0b278a1",
+    "name": "Leonelias",
+    "path": "worlds/darksuun/characters/leonelias"
+  },
+  "nathan": {
+    "id": "fed98b1f",
+    "name": "Nathan",
+    "path": "worlds/darksuun/characters/nathan"
+  },
+  "rotes": {
+    "id": "6805b761",
+    "name": "Rotes Mandallion Katakokino",
+    "path": "worlds/darksuun/characters/rotes"
+  },
+  "rufus": {
+    "id": 2,
+    "name": "Rafael Clunky Williams",
+    "path": "worlds/darksuun/characters/rufus"
+  },
+  "sara": {
+    "id": "a4484992",
+    "name": "sara",
+    "path": "worlds/darksuun/characters/sara"
+  },
+  "warbis": {
+    "id": "f39a1b70",
+    "name": "W.A.R.B.I.S.",
+    "path": "worlds/darksuun/characters/warbis"
+  },
+  "cardinal_central_point": {
+    "id": "371b5109",
+    "name": "Cardinal Central Point",
+    "path": "worlds/darksuun/locations/cardinal_central_point"
+  },
+  "sunlion": {
+    "id": "182b9fbb",
+    "name": "Sunlion",
+    "path": "worlds/wordy/characters/sunlion"
+  }
+}

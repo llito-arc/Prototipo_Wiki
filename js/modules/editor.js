@@ -7,22 +7,25 @@ const CharacterEditor = {
     async open(entry, container) {
         try {
             let mergedData = entry.data;
-            this.currentTemplate = null; // Guardamos la plantilla en memoria para usarla luego
+            this.currentTemplate = null; 
 
-            // 1. Decidir qué plantilla descargar
+            // ¡EL FIX!: Actualizamos la ruta a tu nueva carpeta blankchar
             const templatePath = (entry.data.type === 'lore' || entry.data.type === 'location') 
                 ? '/resources/blanklog/data.json' 
-                : '/resources/chartemplate.json';
+                : '/resources/blankchar/data.json'; // <--- Aquí estaba el problema
 
             try {
                 const response = await fetch(templatePath);
                 if (response.ok) {
                     this.currentTemplate = await response.json();
-                    // 2. Fusionar los datos de la entrada con la plantilla maestra
+                    
+                    // La función mágica de aplastado (deepMerge) fusiona la plantilla con los datos
                     mergedData = this.deepMerge(JSON.parse(JSON.stringify(this.currentTemplate)), entry.data);
+                } else {
+                    console.warn(`[Editor] Error HTTP: No se pudo cargar ${templatePath}`);
                 }
             } catch (e) {
-                console.warn(`No se encontró la plantilla ${templatePath}, editando datos en bruto.`);
+                console.warn(`[Editor] No se encontró la plantilla ${templatePath}, editando datos en bruto.`);
             }
 
             this.renderForm(entry, mergedData, container);
@@ -47,8 +50,8 @@ const CharacterEditor = {
             <div class="editor-header" style="position: sticky; top: 0; background: var(--bg-dark, #0a0a0a); padding: 15px 20px; z-index: 100; border-bottom: 2px solid var(--accent); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
                 <h1 style="margin: 0; font-size: 1.5rem;">Modo Edición: <span style="color: var(--accent);">${entry.id}</span></h1>
                 <div>
-                    <button id="btn-cancel-edit" style="background: transparent; border: 1px solid #777; color: #ccc; padding: 10px 15px; border-radius: 4px; cursor:pointer; font-weight: bold; transition: 0.2s;">❌ Cancelar</button>
-                    <button id="btn-save-edit" style="background: var(--accent, #4caf50); color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor:pointer; margin-left: 10px; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">💾 Guardar Cambios</button>
+                    <button id="btn-cancel-edit" style="background: transparent; border: 1px solid #777; color: #ccc; padding: 10px 15px; border-radius: 4px; cursor:pointer; font-weight: bold; transition: 0.2s;">Cancel</button>
+                    <button id="btn-save-edit" style="background: var(--accent, #4caf50); color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor:pointer; margin-left: 10px; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">Save Changes</button>
                 </div>
             </div>
             
@@ -168,7 +171,7 @@ const CharacterEditor = {
             // Detectar si el campo es de imágenes para añadirle el botón de la carpeta
             const isImageField = key.toLowerCase().includes('image') || key.toLowerCase().includes('background') || key.toLowerCase().includes('portrait') || key.toLowerCase().includes('banner');
 
-            if (level === 0 && (key === 'id' || key === 'type')) {
+            if (level === 0 && ( key === 'type')) {
                 html += `<input type="hidden" data-path="${currentPath}" data-type="string" value="${value}">`;
                 continue;
             }
@@ -284,11 +287,11 @@ const CharacterEditor = {
             if (response.ok) {
                 handleRoute(); 
             } else {
-                alert("Error al guardar en el servidor.");
+                alert("Error saving.");
             }
         } catch (error) {
-            console.error("Error guardando:", error);
-            alert("Error de conexión al guardar.");
+            console.error("Error saving:", error);
+            alert("Error saving.");
         }
     },
 

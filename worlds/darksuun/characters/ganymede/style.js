@@ -1,11 +1,11 @@
 // 1. APLICAR COLORES (Usando el motor de inyección)
 ThemeManager.injectThemeVars({
     '--bg-dark': '#0a0104c0',     /* Negro abisal con tinte magenta */
-    '--bg-panel': '#1a0409c0',    /* Paneles oscuros rojizos */
+    '--bg-panel': '#96004625',    /* Paneles oscuros rojizos */
     '--accent': '#ff3381',        /* El fucsia identificativo del dragón */
-    '--text-main': '#ffd1e3',     /* Blanco tintado de rosa para legibilidad */
-    '--border': '#4a0920',        /* Borde magenta oscuro */
-    '--text-value': '#ff7db5'     /* Fucsia claro para los valores/stats */
+    '--text-main': '#ffaecd',     /* Blanco tintado de rosa para legibilidad */
+    '--border': '#cf1858',        /* Borde magenta oscuro */
+    '--text-value': '#ff4e9a'     /* Fucsia claro para los valores/stats */
 });
 
 // 2. PREPARAR EL ESCENARIO
@@ -68,7 +68,7 @@ function animate() {
         // Color #ff3381 en formato RGB (255, 51, 129) con opacidad variable
         ctx.fillStyle = `rgba(255, 51, 129, ${Math.abs(p.opacity)})`;
         ctx.shadowBlur = 12;
-        ctx.shadowColor = '#ff0055'; // Glow intenso alrededor de cada partícula
+        ctx.shadowColor = '#5a0042'; // Glow intenso alrededor de cada partícula
         ctx.fill();
     });
     animationFrameId = requestAnimationFrame(animate);

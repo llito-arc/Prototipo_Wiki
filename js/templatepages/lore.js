@@ -1,6 +1,6 @@
 /**
  * LORE TEMPLATE MODULE
- * Renderiza páginas narrativas leyendo bloques y fondos personalizados.
+ * Renderiza páginas narrativas adaptando el texto alrededor de las imágenes.
  */
 const LoreTemplate = {
     render(entry, container) {
@@ -10,41 +10,37 @@ const LoreTemplate = {
             </button>
         `;
         
-        // ¡EL FIX!: Función rastreadora. Junta todas las imágenes que el servidor ha encontrado.
+        // Función rastreadora (Mantenida intacta)
         const allImgs = [...(entry.images || []), ...(entry.references || [])];
         if (entry.portrait) allImgs.push(entry.portrait);
         if (entry.banner) allImgs.push(entry.banner);
 
-        // Busca el archivo y devuelve la ruta absoluta segura
         const getImagePath = (filename) => {
             if (!filename || filename.trim() === '') return null;
             const found = allImgs.find(path => path.endsWith(filename));
-            // Si el servidor la vio, usamos esa. Si no, probamos suerte en la raíz del personaje.
             return found ? `/${found}` : `/${entry.id}/${filename}`;
         };
 
         // Procesar las secciones
         if (entry.data.sections && Array.isArray(entry.data.sections)) {
             entry.data.sections.forEach(section => {
-                // --- PARCHE DE COMPATIBILIDAD (Arrays antiguos vs Strings nuevos) ---
+                // Parche de compatibilidad
                 let rawText = section.text || '';
                 if (Array.isArray(rawText)) {
-                    rawText = rawText.join('\n\n'); // Si es viejo, lo unimos con saltos de línea
+                    rawText = rawText.join('\n\n'); 
                 }
                 
-                // Ahora sí, se lo pasamos a marked con total seguridad
+                // NUEVO: El Supervisor procesa el texto puro antes de pasarlo a Markdown
+                if (typeof Supervisor !== 'undefined') {
+                    rawText = Supervisor.parseText(rawText);
+                }
+                
                 const textHTML = rawText ? marked.parse(rawText) : '';
                 
-                // Imágenes de la sección usando el rastreador
                 const validImages = (section.images || []).filter(img => img.trim() !== '');
-                const imagesHTML = validImages.map(img => {
-                    const realPath = getImagePath(img);
-                    return realPath ? `<img src="${realPath}" class="lore-img" alt="Lore Image">` : '';
-                }).join('');
-
                 const titleHTML = section.title ? `<h2 class="lore-section-title">${section.title}</h2>` : '';
 
-                // Fondo de la sección usando el rastreador
+                // Fondo de la sección
                 let bgStyle = '';
                 if (section.background) {
                     if (section.background.includes('.')) {
@@ -55,8 +51,14 @@ const LoreTemplate = {
                     }
                 }
 
-                // Generar el bloque...
+                // Generar el bloque
                 if (section.layout === 'hero') {
+                    // HERO: Mantenemos el bloque centrado para portadas
+                    const imagesHTML = validImages.map(img => {
+                        const realPath = getImagePath(img);
+                        return realPath ? `<img src="${realPath}" alt="Hero Image">` : '';
+                    }).join('');
+
                     contentHTML += `
                         <div class="lore-block hero-block" style="${bgStyle}">
                             <div class="hero-images">${imagesHTML}</div>
@@ -64,12 +66,32 @@ const LoreTemplate = {
                         </div>
                     `;
                 } else {
+                    // ADAPTIVO (El texto rodea a la imagen)
+                    const isLeft = section.layout === 'split-left';
+                    const floatDir = isLeft ? 'left' : 'right';
+                    const margin = isLeft ? '0 30px 15px 0' : '0 0 15px 30px';
+
+                    let floatedImagesHTML = '';
+                    if (validImages.length > 0) {
+                        const imagesHTML = validImages.map(img => {
+                            const realPath = getImagePath(img);
+                            // Le damos margin-bottom por si hay más de una imagen apilada
+                            return realPath ? `<img src="${realPath}" class="lore-img" alt="Lore Image" style="margin-bottom: 15px;">` : '';
+                        }).join('');
+
+                        floatedImagesHTML = `
+                            <div class="floated-images" style="float: ${floatDir}; margin: ${margin}; max-width: 45%; min-width: 280px;">
+                                ${imagesHTML}
+                            </div>
+                        `;
+                    }
+
                     contentHTML += `
-                        <div class="lore-block split-block" style="${bgStyle}">
-                            <div class="split-images-col">${imagesHTML}</div>
-                            <div class="split-text-col">
-                                ${titleHTML}
-                                <div class="lore-text">${textHTML}</div>
+                        <div class="lore-block adaptive-block" style="${bgStyle}">
+                            ${titleHTML}
+                            <div class="lore-text-wrapper">
+                                ${floatedImagesHTML}
+                                <div class="lore-text-content">${textHTML}</div>
                             </div>
                         </div>
                     `;
@@ -77,21 +99,28 @@ const LoreTemplate = {
             });
         }
 
-        // 2. PROCESAR METADATA GLOBAL (Trivia y Notas)
+        // Extras y Notas
         let extraHTML = '';
         if (entry.data.extra_trivia && entry.data.extra_trivia.length > 0) {
-            const triviaItems = entry.data.extra_trivia.map(item => `<li>${item}</li>`).join('');
+            const triviaItems = entry.data.extra_trivia.map(item => {
+                // NUEVO: Supervisar cada línea de trivia
+                const supervisedItem = typeof Supervisor !== 'undefined' ? Supervisor.parseText(item) : item;
+                return `<li>${supervisedItem}</li>`;
+            }).join('');
             extraHTML += `<div class="lore-extras"><h3>Curiosidades</h3><ul>${triviaItems}</ul></div>`;
         }
         if (entry.data.notes) {
-            extraHTML += `<div class="lore-extras"><h3>Notas de Desarrollo</h3><p>${entry.data.notes}</p></div>`;
+            // NUEVO: Supervisar las notas de desarrollo
+            const supervisedNotes = typeof Supervisor !== 'undefined' ? Supervisor.parseText(entry.data.notes) : entry.data.notes;
+            extraHTML += `<div class="lore-extras"><h3>Notas de Desarrollo</h3><p>${supervisedNotes}</p></div>`;
         }
 
-        // 3. INYECTAR HTML Y CSS
+        // 3. INYECTAR HTML Y CSS MODIFICADO
         container.innerHTML = `
             <style>
                 .lore-container { max-width: 1400px; margin: 0 auto; padding: 0; color: var(--text-main, #d4d4d4); }
-                .lore-block { padding: 40px; margin-bottom: 20px; border-radius: 8px; border: 1px solid var(--border, #333); overflow: hidden; }
+                /* 'overflow: hidden' actúa como clearfix para evitar que el fondo oscuro se corte antes de tiempo */
+                .lore-block { padding: 40px; margin-bottom: 20px; border-radius: 8px; border: 1px solid var(--border, #333); overflow: hidden; background-color: var(--bg-panel, #1e1e1e); }
                 
                 /* HERO BLOCK */
                 .hero-block { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; min-height: 300px; border: none; }
@@ -99,14 +128,13 @@ const LoreTemplate = {
                 .hero-images img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
                 .hero-title { position: relative; z-index: 2; font-size: 4rem; color: #fff; text-shadow: 2px 4px 15px rgba(0,0,0,1); font-weight: 900; text-align: center; text-transform: uppercase; letter-spacing: 2px; }
                 
-                /* SPLIT BLOCK */
-                .split-block { display: flex; gap: 40px; align-items: stretch; background-color: var(--bg-panel, #1e1e1e); }
-                .split-images-col { flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 350px; }
-                .split-text-col { flex: 2; display: flex; flex-direction: column; justify-content: center; }
+                /* ADAPTIVE BLOCK */
+                .lore-img { width: 100%; border-radius: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); object-fit: cover; display: block; }
+                .lore-section-title { margin-top: 0; text-transform: uppercase; letter-spacing: 2px; color: var(--accent, #569cd6); font-weight: 800; font-size: 2rem; border-bottom: 2px solid var(--border); padding-bottom: 10px; text-shadow: 1px 1px 4px rgba(0,0,0,0.5); clear: both; }
                 
-                .lore-img { width: 100%; border-radius: 6px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); object-fit: cover; }
-                .lore-section-title { margin-top: 0; text-transform: uppercase; letter-spacing: 2px; color: var(--accent, #569cd6); font-weight: 800; font-size: 2rem; border-bottom: 2px solid var(--border); padding-bottom: 10px; text-shadow: 1px 1px 4px rgba(0,0,0,0.5); }
-                .lore-text p { font-size: 1.15rem; line-height: 1.7; margin-bottom: 18px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
+                /* TEXTOS */
+                .lore-text-wrapper { display: block; }
+                .lore-text-content p { font-size: 1.15rem; line-height: 1.7; margin-bottom: 18px; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
                 
                 /* EXTRAS */
                 .lore-extras { padding: 30px 40px; margin-top: 40px; background: var(--bg-dark, #111); border-top: 3px solid var(--accent); }
@@ -114,8 +142,9 @@ const LoreTemplate = {
                 .lore-extras ul { padding-left: 20px; line-height: 1.6; }
                 .lore-extras li { margin-bottom: 10px; }
                 
+                /* MÓVIL (Las imágenes dejan de flotar y se centran) */
                 @media (max-width: 900px) {
-                    .split-block { flex-direction: column; }
+                    .floated-images { float: none !important; margin: 0 auto 20px auto !important; max-width: 100% !important; }
                     .hero-title { font-size: 2.5rem; }
                 }
             </style>
@@ -125,12 +154,10 @@ const LoreTemplate = {
                 ${extraHTML}
             </div>
         `;
-        // ========================================================
+        
         // 2. ACTIVAR EL EVENTO DE EDICIÓN
-        // ========================================================
         const editBtn = document.getElementById('btn-edit-lore');
         if (editBtn) {
-            // Efecto Hover
             editBtn.addEventListener('mouseover', () => {
                 editBtn.style.background = 'rgba(255,255,255,0.1)';
                 editBtn.style.color = '#fff';
@@ -142,7 +169,6 @@ const LoreTemplate = {
                 editBtn.style.borderColor = '#555';
             });
             
-            // Clic para abrir el Editor Universal
             editBtn.addEventListener('click', () => {
                 CharacterEditor.open(entry, container);
             });

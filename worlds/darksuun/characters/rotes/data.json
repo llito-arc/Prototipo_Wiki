@@ -1,5 +1,5 @@
 {
-  "id": "3",
+  "id": "6805b761",
   "type": "character",
   "name": "Rotes Mandallion Katakokino",
   "title": "",
@@ -46,10 +46,16 @@
     "charisma": 6,
     "magic": 0
   },
-  "extra_trivia": [
-  ],
+  "extra_trivia": [],
   "notes": "",
-  "developer_comments": null,
+  "developer_comments": "",
   "global_style": "",
-  "palette": ["#10050F", "#230b1992", "#Bf1F4f", "#B51F42", "#E84A61", "#fF4F7F"]
+  "palette": [
+    "#10050F",
+    "#230b1992",
+    "#Bf1F4f",
+    "#B51F42",
+    "#E84A61",
+    "#fF4F7F"
+  ]
 }

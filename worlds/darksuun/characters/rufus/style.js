@@ -1,5 +1,3 @@
-console.log("🔥 [Theme] Tema animado (Brasas) cargado para Rufus");
-
 // 1. APLICAR COLORES (Usando el motor de inyección)
 ThemeManager.injectThemeVars({
     '--bg-dark': '#120406c0',

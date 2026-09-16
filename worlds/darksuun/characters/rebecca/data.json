@@ -1,0 +1,61 @@
+{
+  "id": "afa3b03e",
+  "type": "character",
+  "name": " Rebecca Hohenzollen Balhaven",
+  "title": "The queen",
+  "profile": {
+    "status": "dead",
+    "age": "26",
+    "date_of_birth": "25/12",
+    "place_of_birth": "cardinal central point",
+    "gender": "female",
+    "species": "vessel",
+    "occupation": "queen",
+    "family": "human family (abandon)"
+  },
+  "appearance": {
+    "height": "160",
+    "weight": "50",
+    "blood_type": "",
+    "hair": "white",
+    "eyes": "white",
+    "skin": "pale",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "ENFP",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "4",
+    "agility": "6",
+    "constitution": "5",
+    "dexterity": "6",
+    "intellect": "7",
+    "perception": "7",
+    "sanity": "7",
+    "charisma": "8",
+    "magic": "8"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#FFF9F9",
+    "#FBE4E4",
+    "#dd4e4e",
+    "#B4232F",
+    "#7A0F1B",
+    "#880a14"
+  ]
+}
