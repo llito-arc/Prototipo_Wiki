@@ -2,6 +2,17 @@
   "id": "fed98b1f",
   "type": "character",
   "name": "Nathan",
+  "aliases": [
+    "\"el farteador\""
+  ],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/rotes",
+      "category": "friend",
+      "label": "friend",
+      "context": "rotes"
+    }
+  ],
   "title": "chud",
   "profile": {
     "status": "alive",
@@ -46,11 +57,15 @@
     "charisma": "3",
     "magic": "6"
   },
-  "extra_trivia": [
-    "-"
-  ],
+  "extra_trivia": [],
   "notes": "",
   "developer_comments": "",
   "global_style": "",
-  "palette": ["#191919", "#363636", "#909090", "#9c9c9c", "#dfdfdf"]
+  "palette": [
+    "#191919",
+    "#363636",
+    "#c9c9c9",
+    "#b3b3b3",
+    "#dfdfdf"
+  ]
 }

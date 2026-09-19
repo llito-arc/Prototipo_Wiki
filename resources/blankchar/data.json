@@ -2,6 +2,15 @@
   "id": "",
   "type": "",
   "name": "",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "", 
+      "label": "", 
+      "context": ""
+    }
+  ],
   "title": "",
   "profile": {
     "status": "",

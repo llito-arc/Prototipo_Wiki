@@ -6,10 +6,11 @@ const Supervisor = {
     dictionary: {},
     isLoaded: false,
 
-    // 1. Download the dictionary from the server when the app starts
+    // 1. Descargamos el diccionario (¡Saltándonos la caché!)
     async init() {
         try {
-            const res = await fetch('/api/dictionary');
+            // FIX 1: Añadimos '?t=Date.now()' para forzar al navegador a descargar siempre la última versión
+            const res = await fetch(`/api/dictionary?t=${Date.now()}`);
             if (res.ok) {
                 this.dictionary = await res.json();
                 this.isLoaded = true;
@@ -24,21 +25,31 @@ const Supervisor = {
     parseText(text) {
         if (!this.isLoaded || !text) return text || '';
 
-        // Get all keys sorted by length (longest first, so "High Citadel" is checked before "High")
-        const keys = Object.keys(this.dictionary).sort((a, b) => b.length - a.length);
-        if (keys.length === 0) return text;
+        // FIX 2: Limpiamos las claves por si tienen espacios fantasma y quitamos vacíos
+        const keys = Object.keys(this.dictionary)
+            .map(k => k.trim())
+            .filter(k => k.length > 0);
 
-        // Build a Regex that looks for an optional '\' followed by any dictionary key
-        // \b ensures we only match whole words (not "Sunlion" inside "Sunlionson")
-        const escapedKeys = keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-        const pattern = new RegExp(`(\\\\?)\\b(${escapedKeys.join('|')})\\b`, 'gi');
+        // Eliminamos posibles duplicados y ordenamos de más largo a más corto
+        const uniqueKeys = [...new Set(keys)].sort((a, b) => b.length - a.length);
 
-        // The temporary blacklist for THIS specific block of text
+        if (uniqueKeys.length === 0) return text;
+
+        const escapedKeys = uniqueKeys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        
+        // FIX 3: El límite de palabra definitivo con soporte Unicode.
+        // (?<!\p{L}) asegura que no haya una letra justo antes.
+        // (?!\p{L}) asegura que no haya una letra justo después.
+        // La 'u' al final activa el modo Unicode (arregla tildes y eñes).
+        const pattern = new RegExp(`(\\\\?)(?<!\\p{L})(${escapedKeys.join('|')})(?!\\p{L})`, 'giu');
+
         const blacklist = new Set();
 
         return text.replace(pattern, (match, escapeChar, word) => {
-            const lowerWord = word.toLowerCase();
+            const lowerWord = word.toLowerCase().trim(); // Nos aseguramos de que coincida exacto
             const entry = this.dictionary[lowerWord];
+
+            if (!entry) return word; // Prevención de errores por si no encuentra la clave
 
             // RULE 1: If it has the escape character (\Fulgor), strip the '\' and do NOT link it
             if (escapeChar === '\\') {
@@ -53,7 +64,6 @@ const Supervisor = {
             // RULE 3: First time seeing it! Add to blacklist and create the clickable link
             blacklist.add(lowerWord);
             
-            // We use a specific class 'wiki-link' and store the path in a data attribute
             return `<a href="javascript:void(0)" class="wiki-link" data-path="${entry.path}" style="color: var(--accent, #4da6ff); text-decoration: none; border-bottom: 1px dotted var(--accent, #4da6ff); font-weight: bold; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">${word}</a>`;
         });
     }

@@ -5,15 +5,17 @@
 const DatabaseTemplate = {
     allEntries: [],
     container: null,
+    onSelectCallback: null, // NEW: Stores what happens when a tile is clicked
 
-    async render(containerElement) {
+    async render(containerElement, options = {}) {
         this.container = containerElement;
-        this.container.innerHTML = `<h2 style="color: var(--text-main); text-align: center; margin-top: 50px;">Buscando registros...</h2>`;
-        
+        this.onSelectCallback = options.onSelect || null; // Capture the callback if provided
+        this.container.innerHTML = `<h2 style="color: var(--text-main); text-align: center; margin-top: 50px;">Loading records...</h2>`;
+
         try {
             const response = await fetch('/api/database');
             this.allEntries = await response.json();
-            
+
             // Ordenamos alfabéticamente por ID de forma predeterminada
             this.allEntries.sort((a, b) => a.id.localeCompare(b.id));
 
@@ -27,15 +29,22 @@ const DatabaseTemplate = {
     renderUI(filterText) {
         // Filtrar por ID, Nombre o Directorio base
         const lowerFilter = filterText.toLowerCase();
-        const filtered = this.allEntries.filter(entry => 
-            entry.name.toLowerCase().includes(lowerFilter) || 
+        const filtered = this.allEntries.filter(entry =>
+            entry.name.toLowerCase().includes(lowerFilter) ||
             entry.baseName.toLowerCase().includes(lowerFilter) ||
             entry.id.toLowerCase().includes(lowerFilter)
         );
 
-        // Generar los Tiles idénticos a tu referencia
-        const tilesHTML = filtered.map(char => `
-            <div class="db-tile" onclick="window.location.hash='${char.id}'">
+        // Generate the HTML for each tile based on the filtered results
+        const tilesHTML = filtered.map(char => {
+            // If in Picker mode, fire the callback with the UID. Otherwise, route the page.
+            const identifier = char.id; 
+            const clickAction = this.onSelectCallback 
+                ? `DatabaseTemplate.onSelectCallback('${identifier}')` 
+                : `window.location.hash='${char.id}'`;
+
+            return `
+            <div class="db-tile" onclick="${clickAction}">
                 <div class="db-img-box">
                     ${char.portrait 
                         ? `<img src="${char.portrait}" alt="${char.name}">` 
@@ -44,7 +53,8 @@ const DatabaseTemplate = {
                 </div>
                 <div class="db-name" style="color: ${char.color || 'var(--text-main, #d4d4d4)'}">${char.name}</div>
             </div>
-        `).join('');
+            `;
+        }).join('');
 
         // Inyectamos el CSS y el HTML (CSS-in-JS)
         this.container.innerHTML = `

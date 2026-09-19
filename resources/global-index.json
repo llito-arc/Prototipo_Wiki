@@ -4,6 +4,11 @@
     "name": "",
     "path": "worlds/darksuun/characters/adair"
   },
+  "ceres": {
+    "id": "eb40c9b9",
+    "name": "Ceres",
+    "path": "worlds/darksuun/characters/ceres"
+  },
   "ganymede": {
     "id": "278a4cf5",
     "name": "ganymede",
@@ -24,13 +29,53 @@
     "name": "Nathan",
     "path": "worlds/darksuun/characters/nathan"
   },
+  "\"el farteador\"": {
+    "id": "fed98b1f",
+    "name": "Nathan",
+    "path": "worlds/darksuun/characters/nathan"
+  },
+  "rebecca": {
+    "id": "afa3b03e",
+    "name": "Rebecca Hohenzollen Balhaven",
+    "path": "worlds/darksuun/characters/rebecca"
+  },
+  "rebecca hohenzollen balhaven": {
+    "id": "afa3b03e",
+    "name": "Rebecca Hohenzollen Balhaven",
+    "path": "worlds/darksuun/characters/rebecca"
+  },
+  "the queen": {
+    "id": "afa3b03e",
+    "name": "Rebecca Hohenzollen Balhaven",
+    "path": "worlds/darksuun/characters/rebecca"
+  },
+  "becky": {
+    "id": "afa3b03e",
+    "name": "Rebecca Hohenzollen Balhaven",
+    "path": "worlds/darksuun/characters/rebecca"
+  },
+  "marselo": {
+    "id": "afa3b03e",
+    "name": "Rebecca Hohenzollen Balhaven",
+    "path": "worlds/darksuun/characters/rebecca"
+  },
   "rotes": {
     "id": "6805b761",
     "name": "Rotes Mandallion Katakokino",
     "path": "worlds/darksuun/characters/rotes"
   },
+  "rotes mandallion katakokino": {
+    "id": "6805b761",
+    "name": "Rotes Mandallion Katakokino",
+    "path": "worlds/darksuun/characters/rotes"
+  },
   "rufus": {
-    "id": 2,
+    "id": "2",
+    "name": "Rafael Clunky Williams",
+    "path": "worlds/darksuun/characters/rufus"
+  },
+  "rafael clunky williams": {
+    "id": "2",
     "name": "Rafael Clunky Williams",
     "path": "worlds/darksuun/characters/rufus"
   },
@@ -39,12 +84,37 @@
     "name": "sara",
     "path": "worlds/darksuun/characters/sara"
   },
+  "uroboro": {
+    "id": "126d46ec",
+    "name": "Uroboro",
+    "path": "worlds/darksuun/characters/uroboro"
+  },
+  "war": {
+    "id": "7e3036f6",
+    "name": "Schwarz brakufan",
+    "path": "worlds/darksuun/characters/war"
+  },
+  "schwarz brakufan": {
+    "id": "7e3036f6",
+    "name": "Schwarz brakufan",
+    "path": "worlds/darksuun/characters/war"
+  },
   "warbis": {
     "id": "f39a1b70",
     "name": "W.A.R.B.I.S.",
     "path": "worlds/darksuun/characters/warbis"
   },
+  "w.a.r.b.i.s.": {
+    "id": "f39a1b70",
+    "name": "W.A.R.B.I.S.",
+    "path": "worlds/darksuun/characters/warbis"
+  },
   "cardinal_central_point": {
+    "id": "371b5109",
+    "name": "Cardinal Central Point",
+    "path": "worlds/darksuun/locations/cardinal_central_point"
+  },
+  "cardinal central point": {
     "id": "371b5109",
     "name": "Cardinal Central Point",
     "path": "worlds/darksuun/locations/cardinal_central_point"

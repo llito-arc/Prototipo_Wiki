@@ -1,13 +1,22 @@
 /**
+ * ============================================================================
  * DATA GRID MODULE
- * Transforma un objeto JSON anidado en una cuadrícula HTML de pares clave-valor.
+ * ============================================================================
+ * Transforms a nested JSON object into an HTML grid of key-value pairs.
+ * Dynamically handles objects, arrays, and relationship cards.
  */
 const DataGrid = {
-    // Añadimos isTopLevel para controlar la inyección del CSS en la recursividad
+    
+    /**
+     * Recursively parses data to generate the UI grid.
+     * @param {Object} data - The data object to render.
+     * @param {Boolean} isTopLevel - Prevents injecting CSS multiple times during recursion.
+     * @returns {String} Generated HTML.
+     */
     renderHTML(data, isTopLevel = true) {
         let html = '';
         
-        // Solo inyectamos la hoja de estilos en la llamada principal
+        // Inject CSS only on the first/top-level call
         if (isTopLevel) {
             html += `
                 <style>
@@ -18,28 +27,91 @@ const DataGrid = {
                     .data-list { grid-column: 1 / -1; margin: 0; padding-left: 1.5rem; color: var(--text-main); }
                     .data-list li { padding: 6px 0; border: none; list-style-type: square; }
                     .data-list li:hover { background: transparent; border: none; }
+                    
+                    /* New Styles for Object Arrays (like Relationships) */
+                    .data-card-container { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+                    .data-card { background: rgba(0, 0, 0, 0.07); padding: 15px; border-radius: 6px; border-left: 3px solid var(--accent); }
+                    .data-card-header { font-weight: bold; color: var(--accent); margin-bottom: 5px; font-size: 1.1rem; display: flex; align-items: baseline; gap: 8px; }
+                    .data-card-label { color: var(--text-main); font-weight: normal; opacity: 0.8; font-size: 0.85em; text-transform: uppercase; letter-spacing: 1px; }
+                    .data-card-context { color: var(--text-main); font-size: 0.95rem; line-height: 1.5; }
                 </style>
             `;
         }
 
         for (const [key, value] of Object.entries(data)) {
-            // Ignoramos campos internos o que se pintan en otras partes de la UI
-            if (['id', 'type', 'stats', 'palette'].includes(key)) continue;
+            // Ignore internal fields or fields rendered by other specific UI components
+            if (['id', 'type', 'stats', 'palette', 'global_style'].includes(key)) continue;
             
-            // Ignoramos campos vacíos
+            // Ignore completely empty fields
             if (value === "" || value === null || value === undefined || (Array.isArray(value) && value.length === 0)) continue; 
 
             const formattedKey = key.replace(/_/g, ' ').toUpperCase();
 
             if (Array.isArray(value)) {
-                const listItems = value.map(item => `<li>${item}</li>`).join('');
-                html += `<div class="data-group-title">${formattedKey}</div><ul class="data-list">${listItems}</ul>`;
+                // Handle Arrays of Objects (like the new 'relationships' structure)
+                if (typeof value[0] === 'object') {
+                    html += `<div class="data-group-title">${formattedKey}</div>`;
+                    html += `<div class="data-card-container">`;
+                    
+                    value.forEach(item => {
+                        if (key.toLowerCase() === 'relationships') {
+                            
+                            // 1. Extract the plain name from the target path
+                            const rawName = item.target_id ? item.target_id.split('/').pop().replace(/[-_]/g, ' ') : 'Unknown';
+                            let cleanName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                            
+                            // 2. Pass the name directly through the Supervisor for automatic linking
+                            let nameHTML = cleanName;
+                            if (typeof Supervisor !== 'undefined') {
+                                nameHTML = Supervisor.parseText(cleanName);
+                            }
+
+                            // 3. Pass the context description through the Supervisor as well
+                            let parsedContext = item.context || '';
+                            if (parsedContext && typeof Supervisor !== 'undefined') {
+                                parsedContext = Supervisor.parseText(parsedContext);
+                            }
+                            
+                            // 4. Render with the original, clean style (Only showing the Label)
+                            html += `
+                                <div class="data-card">
+                                    <div class="data-card-header">
+                                        <span style="text-transform: capitalize;">${nameHTML}</span> 
+                                        ${item.label ? `<span class="data-card-label">${item.label}</span>` : ''}
+                                    </div>
+                                    ${parsedContext ? `<div class="data-card-context">${parsedContext}</div>` : ''}
+                                </div>
+                            `;
+                        } else {
+                            // Fallback for any other arrays of objects you create in the future
+                            html += `<div class="data-card">${this.renderHTML(item, false)}</div>`;
+                        }
+                    });
+                    
+                    html += `</div>`;
+                } else {
+                    // Handle standard Arrays of strings/numbers
+                    const listItems = value.map(item => `<li>${item}</li>`).join('');
+                    html += `<div class="data-group-title">${formattedKey}</div><ul class="data-list">${listItems}</ul>`;
+                }
             } else if (typeof value === 'object') {
+                // Handle standard nested groups (like 'profile' or 'appearance')
                 html += `<div class="data-group-title">${formattedKey}</div>`;
-                // Llamada recursiva con isTopLevel en false para no duplicar el CSS
                 html += this.renderHTML(value, false); 
             } else {
-                html += `<div class="data-key">${key.replace(/_/g, ' ')}:</div><div class="data-value">${value}</div>`;
+                // Handle standard key-value string/number pairs
+                let finalValue = value;
+                
+                // NEW: Pass string values through the Supervisor, exactly like lore.js does
+                if (typeof value === 'string' && typeof Supervisor !== 'undefined') {
+                    finalValue = Supervisor.parseText(value);
+                    
+                    // Optional: If you want character descriptions to support Markdown too,
+                    // uncomment the next line assuming 'marked' is loaded globally.
+                    // finalValue = marked.parse(finalValue); 
+                }
+                
+                html += `<div class="data-key">${key.replace(/_/g, ' ')}:</div><div class="data-value">${finalValue}</div>`;
             }
         }
         return html;

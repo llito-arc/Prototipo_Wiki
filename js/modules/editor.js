@@ -1,6 +1,9 @@
 /**
- * UNIVERSAL SMART EDITOR MODULE
- * Analiza JSON, genera formularios, añade secciones y permite seleccionar archivos locales.
+ * ============================================================================
+ * CATEGORIZED SMART EDITOR MODULE
+ * ============================================================================
+ * Generates an organized, top-to-bottom UI based on predefined JSON layout groups.
+ * Handles nested objects, dynamic arrays, local files, and relationship picking.
  */
 const CharacterEditor = {
     
@@ -9,49 +12,54 @@ const CharacterEditor = {
             let mergedData = entry.data;
             this.currentTemplate = null; 
 
-            // ¡EL FIX!: Actualizamos la ruta a tu nueva carpeta blankchar
+            // Load the blank template to ensure we have all fields, even if empty
             const templatePath = (entry.data.type === 'lore' || entry.data.type === 'location') 
                 ? '/resources/blanklog/data.json' 
-                : '/resources/blankchar/data.json'; // <--- Aquí estaba el problema
+                : '/resources/blankchar/data.json';
 
             try {
                 const response = await fetch(templatePath);
                 if (response.ok) {
                     this.currentTemplate = await response.json();
-                    
-                    // La función mágica de aplastado (deepMerge) fusiona la plantilla con los datos
                     mergedData = this.deepMerge(JSON.parse(JSON.stringify(this.currentTemplate)), entry.data);
-                } else {
-                    console.warn(`[Editor] Error HTTP: No se pudo cargar ${templatePath}`);
                 }
             } catch (e) {
-                console.warn(`[Editor] No se encontró la plantilla ${templatePath}, editando datos en bruto.`);
+                console.warn(`[Editor] Blank template missing. Editing raw data.`);
             }
 
             this.renderForm(entry, mergedData, container);
         } catch (error) {
-            console.error("Error abriendo el editor:", error);
-            alert("Error al inicializar el editor.");
+            console.error("[Editor] Error opening editor:", error);
+            alert("Failed to initialize the editor.");
         }
     },
 
     renderForm(entry, data, container) {
-        const inputsHTML = this.generateInputsHTML(data);
+        // Generate HTML using the new categorized layout engine
+        const inputsHTML = this.generateCategorizedForm(data);
 
         container.innerHTML = `
             <style>
-                .btn-pick-file { background: #333; color: white; border: 1px solid #555; padding: 0 15px; border-radius: 6px; cursor: pointer; font-size: 1.2rem; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
-                .btn-pick-file:hover { background: var(--accent, #4caf50); border-color: var(--accent, #4caf50); }
+                .btn-pick-file { background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border); padding: 0 15px; border-radius: 6px; cursor: pointer; font-size: 1.2rem; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
+                .btn-pick-file:hover { background: var(--accent); border-color: var(--accent); color: var(--bg-dark); }
+                
+                /* Layout & Margin Fixes */
+                .editor-field { margin-bottom: 15px; }
+                .editor-field input, .editor-field textarea { box-sizing: border-box; font-family: system-ui, sans-serif; }
+                .editor-field input:focus, .editor-field textarea:focus { border-color: var(--accent) !important; outline: none; box-shadow: 0 0 5px var(--accent); }
+                
+                /* Organized Section Blocks */
+                .editor-section-group { margin-bottom: 40px; background: var(--bg-panel); padding: 25px; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+                .editor-section-title { color: var(--accent); margin-top: 0; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; font-size: 1.4rem; letter-spacing: 0.5px; }
             </style>
             
-            <!-- EL TRUCO: Input de archivo oculto -->
             <input type="file" id="hidden-file-picker" style="display: none;">
 
-            <div class="editor-header" style="position: sticky; top: 0; background: var(--bg-dark, #0a0a0a); padding: 15px 20px; z-index: 100; border-bottom: 2px solid var(--accent); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
-                <h1 style="margin: 0; font-size: 1.5rem;">Modo Edición: <span style="color: var(--accent);">${entry.id}</span></h1>
+            <div class="editor-header" style="position: sticky; top: 0; background: var(--bg-dark); padding: 15px 20px; z-index: 100; border-bottom: 2px solid var(--accent); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+                <h1 style="margin: 0; font-size: 1.5rem; color: var(--text-main);">Edit mode: <span style="color: var(--accent);">${entry.id}</span></h1>
                 <div>
-                    <button id="btn-cancel-edit" style="background: transparent; border: 1px solid #777; color: #ccc; padding: 10px 15px; border-radius: 4px; cursor:pointer; font-weight: bold; transition: 0.2s;">Cancel</button>
-                    <button id="btn-save-edit" style="background: var(--accent, #4caf50); color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor:pointer; margin-left: 10px; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">Save Changes</button>
+                    <button id="btn-cancel-edit" style="background: transparent; border: 1px solid var(--border); color: var(--text-main); padding: 10px 15px; border-radius: 4px; cursor:pointer; font-weight: bold; transition: 0.2s;">Cancel</button>
+                    <button id="btn-save-edit" style="background: var(--accent); color: var(--bg-dark); padding: 10px 15px; border: none; border-radius: 4px; cursor:pointer; margin-left: 10px; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">Save Changes</button>
                 </div>
             </div>
             
@@ -60,50 +68,67 @@ const CharacterEditor = {
             </div>
         `;
 
+        // 1. HEADER BUTTONS
         document.getElementById('btn-cancel-edit').addEventListener('click', () => handleRoute());
-        
         document.getElementById('btn-save-edit').addEventListener('click', async () => {
             this.updateDataFromDOM(data); 
             await this.saveToServer(entry.id, data);
         });
 
-        // ==========================================
-        // 1. EVENTOS DE SELECCIÓN DE ARCHIVOS (NUEVO)
-        // ==========================================
+        // 2. LOCAL FILE PICKER EVENTS
         const filePicker = document.getElementById('hidden-file-picker');
         let currentTargetInput = null;
 
-        const pickButtons = container.querySelectorAll('.btn-pick-file');
-        pickButtons.forEach(btn => {
+        container.querySelectorAll('.btn-pick-file').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                // Guardamos a qué input le tenemos que mandar el nombre del archivo
                 currentTargetInput = container.querySelector(`[data-path="${e.currentTarget.getAttribute('data-target')}"]`);
-                filePicker.click(); // Abrimos el selector del PC
+                filePicker.click(); 
             });
         });
 
         filePicker.addEventListener('change', (e) => {
             if (e.target.files.length > 0 && currentTargetInput) {
-                const fileName = e.target.files[0].name; // Extraemos SOLO el nombre
+                const fileName = e.target.files[0].name; 
                 const dataType = currentTargetInput.getAttribute('data-type');
                 
                 if (dataType === 'array') {
-                    // Si es el recuadro de múltiples imágenes, lo añadimos en una línea nueva
                     const currentVal = currentTargetInput.value.trim();
                     currentTargetInput.value = currentVal ? currentVal + '\n' + fileName : fileName;
                 } else {
-                    // Si es el recuadro del fondo, sustituimos el texto
                     currentTargetInput.value = fileName;
                 }
             }
-            filePicker.value = ''; // Reseteamos por si quieres elegir la misma foto luego
+            filePicker.value = ''; 
         });
 
-        // ==========================================
-        // 2. EVENTOS DINÁMICOS: Añadir y Eliminar
-        // ==========================================
-        const addButtons = container.querySelectorAll('.btn-add-array-item');
-        addButtons.forEach(btn => {
+        // 3. ENTITY PICKER EVENTS (FIXED MEMORY LEAK)
+        container.querySelectorAll('.btn-pick-entity').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                const targetPath = btn.getAttribute('data-target');
+                const targetKey = btn.getAttribute('data-key').toLowerCase();
+                const inputElement = container.querySelector(`[data-path="${targetPath}"]`);
+                
+                if (!inputElement) return;
+
+                let queryType = null;
+                if (targetKey.includes('character') || targetKey.includes('target_id')) queryType = 'character';
+                if (targetKey.includes('location')) queryType = 'location';
+
+                const worldPath = entry.id.split('/').slice(0, 2).join('/');
+                
+                const selectedId = await EntityPicker.open({ type: queryType, worldPath: worldPath });
+
+                if (selectedId) {
+                    inputElement.value = selectedId;
+                    const originalBg = inputElement.style.background;
+                    inputElement.style.background = 'rgba(76, 175, 80, 0.3)';
+                    setTimeout(() => inputElement.style.background = originalBg, 500);
+                }
+            });
+        });
+
+        // 4. DYNAMIC ARRAY EVENTS (ADD / REMOVE)
+        container.querySelectorAll('.btn-add-array-item').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const path = e.target.getAttribute('data-path');
                 this.updateDataFromDOM(data); 
@@ -111,20 +136,17 @@ const CharacterEditor = {
                 const targetArray = this.getValueByPath(data, path);
                 let newItem = {};
 
-                // 1. Buscamos cómo es un elemento "en blanco" usando nuestra plantilla maestra
                 const templateArray = this.getValueByPath(this.currentTemplate || {}, path);
                 
+                // Clone from template to ensure proper object structure
                 if (templateArray && templateArray.length > 0) {
-                    // Clonamos la estructura de la plantilla
                     newItem = JSON.parse(JSON.stringify(templateArray[0]));
-                    // Limpiamos los textos y arrays, pero respetamos valores por defecto como 'layout'
                     for (const key in newItem) {
                         if (Array.isArray(newItem[key])) newItem[key] = [];
                         else if (key === 'text' || key === 'title' || key === 'background') newItem[key] = '';
                     }
-                } 
-                // 2. Fallback: Si no hay plantilla, copiamos el primer elemento que ya exista
-                else if (targetArray && targetArray.length > 0) {
+                } else if (targetArray && targetArray.length > 0) {
+                    // Fallback to cloning the first item in the existing array
                     newItem = JSON.parse(JSON.stringify(targetArray[0]));
                     for (const key in newItem) {
                         if (Array.isArray(newItem[key])) newItem[key] = [];
@@ -135,7 +157,6 @@ const CharacterEditor = {
                     }
                 }
                 
-                // 3. Añadimos el nuevo bloque y redibujamos
                 if (targetArray) {
                     targetArray.push(newItem);
                     this.renderForm(entry, data, container);
@@ -143,10 +164,11 @@ const CharacterEditor = {
             });
         });
 
-        const removeButtons = container.querySelectorAll('.btn-remove-array-item');
-        removeButtons.forEach(btn => {
+        container.querySelectorAll('.btn-remove-array-item').forEach(btn => {
             btn.addEventListener('click', (e) => {
-                if(!confirm("¿Seguro que quieres eliminar esta sección?")) return;
+                if(!confirm("Are you sure you want to delete this section?")) return;
+                
+                // FIX: Path targets the array itself, Index targets the item to remove
                 const path = e.currentTarget.getAttribute('data-path');
                 const index = parseInt(e.currentTarget.getAttribute('data-index'));
                 
@@ -161,95 +183,163 @@ const CharacterEditor = {
         });
     },
 
-    generateInputsHTML(data, path = '', level = 0) {
+    /**
+     * Orchestrates the rendering based on predefined, top-to-bottom layout groups.
+     */
+    generateCategorizedForm(data) {
+        // Explicit layout definition. Keys dictate where properties render.
+        const layoutGroups = [
+            { title: "Core Identity", icon: "👤", keys: ['id', 'type', 'name', 'title', 'aliases'] },
+            { title: "Biography & Traits", icon: "📖", keys: ['profile', 'appearance', 'psychology'] },
+            { title: "Combat & Mechanics", icon: "⚔️", keys: ['combat', 'stats'] },
+            { title: "Relationships", icon: "🤝", keys: ['relationships'] },
+            { title: "Lore & Notes", icon: "📜", keys: ['extra_trivia', 'notes', 'developer_comments'] },
+            { title: "System Themes", icon: "🎨", keys: ['global_style', 'palette'] }
+        ];
+
         let html = '';
-        
-        for (const [key, value] of Object.entries(data)) {
-            const currentPath = path ? `${path}.${key}` : key;
-            const formattedKey = key.replace(/_/g, ' ').toUpperCase();
+        const processedKeys = new Set();
 
-            // Detectar si el campo es de imágenes para añadirle el botón de la carpeta
-            const isImageField = key.toLowerCase().includes('image') || key.toLowerCase().includes('background') || key.toLowerCase().includes('portrait') || key.toLowerCase().includes('banner');
-
-            if (level === 0 && ( key === 'type')) {
-                html += `<input type="hidden" data-path="${currentPath}" data-type="string" value="${value}">`;
-                continue;
-            }
-
-            if (Array.isArray(value)) {
-                if (value.length > 0 && typeof value[0] === 'object' || key === 'sections') {
-                    html += `
-                        <div class="editor-array-group" style="margin-top: 30px; border-left: 4px solid var(--accent); padding-left: 20px;">
-                            <h2 style="color: var(--accent); margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 5px;">${formattedKey}</h2>
-                    `;
-                    value.forEach((item, index) => {
-                        html += `
-                            <div class="editor-card" style="position: relative; background: rgba(255,255,255,0.03); padding: 20px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #333;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                                    <h4 style="margin: 0; color: #888;"># Sección ${index + 1}</h4>
-                                    <button class="btn-remove-array-item" data-path="${currentPath}" data-index="${index}" style="background: transparent; border: 1px solid #ff4444; color: #ff4444; padding: 5px 10px; border-radius: 4px; cursor: pointer;">🗑️ Borrar</button>
-                                </div>
-                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
-                                    ${this.generateInputsHTML(item, `${currentPath}.${index}`, level + 1)}
-                                </div>
-                            </div>
-                        `;
-                    });
-                    
-                    html += `
-                            <button class="btn-add-array-item" data-path="${currentPath}" style="width: 100%; padding: 12px; margin-top: 10px; background: rgba(255,255,255,0.05); color: #ccc; border: 1px dashed #666; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s;">➕ AÑADIR NUEVA SECCIÓN</button>
-                        </div>
-                    `;
-                } else {
-                    html += `
-                        <div class="editor-field" style="margin-bottom: 20px; grid-column: 1 / -1;">
-                            <label style="display: block; font-weight: bold; margin-bottom: 8px; color: #ddd;">${formattedKey}</label>
-                            <div style="display: flex; gap: 10px;">
-                                <textarea data-path="${currentPath}" data-type="array" style="flex-grow: 1; padding: 12px; background: #151515; color: #eee; border: 1px solid #444; border-radius: 6px; min-height: 100px; font-family: monospace; resize: vertical;">${value.join('\n')}</textarea>
-                                ${isImageField ? `<button type="button" class="btn-pick-file" data-target="${currentPath}" title="Seleccionar archivo local">📁</button>` : ''}
-                            </div>
-                        </div>
-                    `;
+        layoutGroups.forEach(group => {
+            let groupHtml = '';
+            
+            group.keys.forEach(key => {
+                if (data[key] !== undefined) {
+                    groupHtml += this.renderField(key, data[key], key, 0);
+                    processedKeys.add(key);
                 }
-            } else if (value !== null && typeof value === 'object') {
+            });
+
+            // Only draw the section box if it has content
+            if (groupHtml) {
                 html += `
-                    <div class="editor-object-group" style="margin-top: 25px; background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; border: 1px solid #222;">
-                        <h3 style="margin-top: 0; color: var(--accent); border-bottom: 1px solid #444; padding-bottom: 10px; margin-bottom: 20px;">${formattedKey}</h3>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
-                            ${this.generateInputsHTML(value, currentPath, level + 1)}
+                    <div class="editor-section-group">
+                        <h2 class="editor-section-title"><span>${group.icon}</span> ${group.title}</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                            ${groupHtml}
                         </div>
                     </div>
                 `;
-            } else {
-                const isLongText = (typeof value === 'string' && value.length > 50);
-                const isTextKey = key.toLowerCase().includes('text') || key.toLowerCase().includes('desc');
+            }
+        });
 
-                if (isLongText || isTextKey) {
+        // Safety Catch: Render any JSON keys that aren't defined in the layout configuration above
+        let orphanHtml = '';
+        for (const [key, value] of Object.entries(data)) {
+            if (!processedKeys.has(key)) {
+                orphanHtml += this.renderField(key, value, key, 0);
+            }
+        }
+        if (orphanHtml) {
+            html += `
+                <div class="editor-section-group">
+                    <h2 class="editor-section-title">📦 Other Data</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+                        ${orphanHtml}
+                    </div>
+                </div>`;
+        }
+
+        return html;
+    },
+
+    /**
+     * Recursive engine that renders an individual field, object, or array.
+     */
+    renderField(key, value, path, level) {
+        let html = '';
+        const currentPath = path;
+        const formattedKey = key.replace(/_/g, ' ').toUpperCase();
+
+        const isImageField = key.toLowerCase().includes('image') || key.toLowerCase().includes('portrait') || key.toLowerCase().includes('banner');
+        const isRelation = key.toLowerCase().endsWith('_id') || key.toLowerCase() === 'reference';
+
+        // Hide structural fields that the user shouldn't edit directly
+        if (level === 0 && (key === 'type' || key === 'id')) {
+            return `<input type="hidden" data-path="${currentPath}" data-type="string" value="${value}">`;
+        }
+
+        if (Array.isArray(value)) {
+            // Arrays of Objects (e.g., relationships, sections)
+            if (value.length > 0 && typeof value[0] === 'object' || key === 'sections' || key === 'relationships') {
+                html += `
+                    <div style="grid-column: 1 / -1; border-left: 3px solid var(--accent); padding-left: 20px; background: rgba(0,0,0,0.15); padding: 20px; border-radius: 8px;">
+                        <h3 style="color: var(--accent); margin-top: 0; margin-bottom: 20px;">${formattedKey}</h3>
+                `;
+                
+                value.forEach((item, index) => {
                     html += `
-                        <div class="editor-field" style="margin-bottom: 20px; grid-column: 1 / -1;">
-                            <label style="display: block; font-weight: bold; margin-bottom: 8px; color: #ddd;">${formattedKey} <span style="color:#777; font-size:0.85em; font-weight:normal;">(Soporta Markdown)</span></label>
-                            <textarea data-path="${currentPath}" data-type="string" style="width: 100%; padding: 15px; background: #111; color: #fff; border: 1px solid #444; border-radius: 6px; min-height: 250px; font-family: monospace; font-size: 1.05rem; line-height: 1.6; resize: vertical;">${value || ''}</textarea>
-                        </div>
-                    `;
-                } else if (typeof value === 'boolean') {
-                    html += `
-                        <div class="editor-field" style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-                            <input type="checkbox" data-path="${currentPath}" data-type="boolean" ${value ? 'checked' : ''} style="width: 22px; height: 22px; cursor: pointer;">
-                            <label style="font-weight: bold; color: #ddd; cursor: pointer;">${formattedKey}</label>
-                        </div>
-                    `;
-                } else {
-                    const inputType = typeof value === 'number' ? 'number' : 'text';
-                    html += `
-                        <div class="editor-field" style="margin-bottom: 20px;">
-                            <label style="display: block; font-weight: bold; margin-bottom: 8px; color: #bbb;">${formattedKey}</label>
-                            <div style="display: flex; gap: 10px;">
-                                <input type="${inputType}" data-path="${currentPath}" data-type="${inputType}" value="${value || ''}" style="flex-grow: 1; padding: 10px; background: #1a1a1a; color: #fff; border: 1px solid #444; border-radius: 6px;">
-                                ${isImageField && inputType === 'text' ? `<button type="button" class="btn-pick-file" data-target="${currentPath}" title="Seleccionar archivo local">📁</button>` : ''}
+                        <div style="background: var(--bg-dark); padding: 20px; margin-bottom: 15px; border-radius: 8px; border: 1px solid var(--border);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                                <h4 style="margin: 0; color: var(--text-main); opacity: 0.7;"># Item ${index + 1}</h4>
+                                <!-- FIX: data-path explicitly targets the parent array, NOT the index -->
+                                <button class="btn-remove-array-item" data-path="${currentPath}" data-index="${index}" style="background: rgba(255,0,0,0.1); border: 1px solid #ff4444; color: #ff4444; padding: 5px 10px; border-radius: 4px; cursor: pointer; transition: 0.2s;">🗑️ Delete</button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                                ${Object.entries(item).map(([subKey, subVal]) => this.renderField(subKey, subVal, `${currentPath}.${index}.${subKey}`, level + 1)).join('')}
                             </div>
                         </div>
                     `;
-                }
+                });
+                
+                html += `
+                    <button class="btn-add-array-item" data-path="${currentPath}" style="width: 100%; padding: 12px; background: transparent; color: var(--accent); border: 1px dashed var(--accent); border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; margin-top: 5px;">➕ ADD NEW ${formattedKey}</button>
+                    </div>
+                `;
+            } else {
+                // Simple Text Array (e.g., Aliases)
+                html += `
+                    <div class="editor-field" style="grid-column: 1 / -1;">
+                        <label style="display: block; font-weight: bold; margin-bottom: 8px; color: var(--text-main);">${formattedKey}</label>
+                        <textarea data-path="${currentPath}" data-type="array" style="width: 100%; padding: 12px; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; min-height: 100px; resize: vertical; line-height: 1.4;">${value.join('\n')}</textarea>
+                    </div>
+                `;
+            }
+        } else if (value !== null && typeof value === 'object') {
+            // Nested Objects (e.g., stats, appearance)
+            html += `
+                <div style="grid-column: 1 / -1; background: rgba(0,0,0,0.15); padding: 20px; border-radius: 8px; border-left: 3px solid var(--accent); margin-bottom: 10px;">
+                    <h3 style="margin-top: 0; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 20px;">${formattedKey}</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                        ${Object.entries(value).map(([subKey, subVal]) => this.renderField(subKey, subVal, `${currentPath}.${subKey}`, level + 1)).join('')}
+                    </div>
+                </div>
+            `;
+        } else {
+            // Detect field types to determine input size
+            const isLongText = (typeof value === 'string' && value.length > 50);
+            const textFields = ['text', 'desc', 'history', 'notes', 'context', 'developer_comments'];
+            const isTextKey = textFields.some(t => key.toLowerCase().includes(t));
+
+            if (isLongText || isTextKey) {
+                // Large Textareas
+                html += `
+                    <div class="editor-field" style="grid-column: 1 / -1;">
+                        <label style="display: block; font-weight: bold; margin-bottom: 8px; color: var(--text-main);">${formattedKey} <span style="opacity: 0.6; font-size:0.85em; font-weight:normal;">(Supports Markdown)</span></label>
+                        <textarea data-path="${currentPath}" data-type="string" style="width: 100%; padding: 15px; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px; min-height: ${key === 'context' ? '100px' : '200px'}; resize: vertical; line-height: 1.5;">${value || ''}</textarea>
+                    </div>
+                `;
+            } else if (typeof value === 'boolean') {
+                // Checkboxes
+                html += `
+                    <div class="editor-field" style="display: flex; align-items: center; gap: 10px; padding: 10px 0;">
+                        <input type="checkbox" data-path="${currentPath}" data-type="boolean" ${value ? 'checked' : ''} style="width: 20px; height: 20px; cursor: pointer;">
+                        <label style="font-weight: bold; color: var(--text-main); cursor: pointer; margin: 0;">${formattedKey}</label>
+                    </div>
+                `;
+            } else {
+                // Standard single-line inputs
+                const inputType = typeof value === 'number' ? 'number' : 'text';
+                html += `
+                    <div class="editor-field">
+                        <label style="display: block; font-weight: bold; margin-bottom: 8px; color: var(--text-main);">${formattedKey}</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="${inputType}" data-path="${currentPath}" data-type="${inputType}" value="${value || ''}" style="flex-grow: 1; padding: 10px; background: var(--bg-dark); color: var(--text-main); border: 1px solid var(--border); border-radius: 6px;">
+                            ${isImageField && inputType === 'text' ? `<button type="button" class="btn-pick-file" data-target="${currentPath}" title="Select Local File">📁</button>` : ''}
+                            ${isRelation && inputType === 'text' ? `<button type="button" class="btn-pick-entity" data-target="${currentPath}" data-key="${key}" title="Link Wiki Entity" style="background: var(--bg-panel); color: var(--accent); border: 1px solid var(--border); padding: 0 15px; border-radius: 6px; cursor: pointer; font-size: 1.2rem; transition: 0.2s;">🔗</button>` : ''}
+                        </div>
+                    </div>
+                `;
             }
         }
         return html;
@@ -265,7 +355,18 @@ const CharacterEditor = {
             const dataType = input.getAttribute('data-type');
 
             if (dataType === 'array') {
-                value = value.split('\n').filter(line => line.trim() !== ''); 
+                let lines = value.split('\n').filter(line => line.trim() !== ''); 
+                if (path === 'aliases' || path.endsWith('.aliases')) {
+                    let splitAliases = [];
+                    lines.forEach(line => {
+                        line.split(',').forEach(part => {
+                            if (part.trim() !== '') splitAliases.push(part.trim());
+                        });
+                    });
+                    value = splitAliases;
+                } else {
+                    value = lines;
+                }
             } else if (dataType === 'number') {
                 value = Number(value);
             } else if (dataType === 'boolean') {
@@ -283,15 +384,10 @@ const CharacterEditor = {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ id: entryId, data: finalData })
             });
-
-            if (response.ok) {
-                handleRoute(); 
-            } else {
-                alert("Error saving.");
-            }
+            if (response.ok) handleRoute(); 
+            else alert("Error saving.");
         } catch (error) {
             console.error("Error saving:", error);
-            alert("Error saving.");
         }
     },
 

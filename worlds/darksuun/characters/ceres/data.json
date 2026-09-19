@@ -1,0 +1,63 @@
+{
+  "id": "eb40c9b9",
+  "type": "character",
+  "name": "Ceres",
+  "aliases": [],
+  "relationships": [],
+  "title": "",
+  "profile": {
+    "status": "",
+    "age": "",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "",
+    "species": "",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "",
+    "weight": "",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "4",
+    "agility": "7",
+    "constitution": "3",
+    "dexterity": "8",
+    "intellect": "12",
+    "perception": "11",
+    "sanity": "11",
+    "charisma": "7",
+    "magic": "11"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#32162F",
+    "#522044",
+    "#e45cac",
+    "#e87eb3",
+    "#f68fc3",
+    "#ffb7d8"
+  ]
+}

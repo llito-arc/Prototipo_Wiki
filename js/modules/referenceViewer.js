@@ -25,7 +25,7 @@ const ReferenceViewer = {
         if (referencesArray.length === 1) {
             return styleHTML + `
                 <div class="reference-section">
-                    <h3>Ref sheet</h3>
+                    <h3>Reference Sheet</h3>
                     <img src="${referencesArray[0]}" class="char-reference" alt="Reference">
                 </div>
             `;

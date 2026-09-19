@@ -2,13 +2,22 @@
   "id": "126d46ec",
   "type": "character",
   "name": "Uroboro",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "",
+      "label": "",
+      "context": ""
+    }
+  ],
   "title": "",
   "profile": {
-    "status": "",
+    "status": "Alive",
     "age": "",
     "date_of_birth": "",
-    "place_of_birth": "",
-    "gender": "",
+    "place_of_birth": "deep ocean",
+    "gender": "Male",
     "species": "",
     "occupation": "",
     "family": ""
@@ -36,19 +45,25 @@
     "skills": ""
   },
   "stats": {
-    "strength": "",
-    "agility": "",
-    "constitution": "",
-    "dexterity": "",
-    "intellect": "",
-    "perception": "",
-    "sanity": "",
-    "charisma": "",
-    "magic": ""
+    "strength": "12",
+    "agility": "8",
+    "constitution": "7",
+    "dexterity": "6",
+    "intellect": "5",
+    "perception": "7",
+    "sanity": "6",
+    "charisma": "6",
+    "magic": "0"
   },
   "extra_trivia": [],
   "notes": "",
   "developer_comments": "",
   "global_style": "",
-  "palette": ["#06131F", "#0a243357", "#166481", "#187893", "#187A8C"]
+  "palette": [
+    "#06131F",
+    "#0a243357",
+    "#166481",
+    "#187893",
+    "#187A8C"
+  ]
 }

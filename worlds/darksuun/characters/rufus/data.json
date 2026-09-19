@@ -1,7 +1,16 @@
 {
-  "id": 2,
+  "id": "2",
   "type": "character",
   "name": "Rafael Clunky Williams",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/nathan",
+      "category": "friend",
+      "label": "best friend",
+      "context": ""
+    }
+  ],
   "title": "The beast",
   "profile": {
     "status": "Alive",
@@ -60,5 +69,7 @@
     "He sharpens his claws or plays melancholic melodies on his guitar to relieve stress."
   ],
   "notes": "",
-  "developer_comments": ""
+  "developer_comments": "",
+  "global_style": "",
+  "palette": []
 }

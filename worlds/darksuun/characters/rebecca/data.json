@@ -1,7 +1,20 @@
 {
   "id": "afa3b03e",
   "type": "character",
-  "name": " Rebecca Hohenzollen Balhaven",
+  "name": "Rebecca Hohenzollen Balhaven",
+  "aliases": [
+    "The Queen",
+    "Becky",
+    "marselo"
+  ],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/rufus",
+      "category": "friend",
+      "label": "husband",
+      "context": ""
+    }
+  ],
   "title": "The queen",
   "profile": {
     "status": "dead",
