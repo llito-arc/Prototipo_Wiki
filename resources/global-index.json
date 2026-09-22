@@ -109,14 +109,44 @@
     "name": "W.A.R.B.I.S.",
     "path": "worlds/darksuun/characters/warbis"
   },
-  "cardinal_central_point": {
+  "artifacts": {
     "id": "371b5109",
-    "name": "Cardinal Central Point",
+    "name": "artifacts",
+    "path": "worlds/darksuun/locations/artifacts"
+  },
+  "artifact": {
+    "id": "371b5109",
+    "name": "artifacts",
+    "path": "worlds/darksuun/locations/artifacts"
+  },
+  "relic": {
+    "id": "371b5109",
+    "name": "artifacts",
+    "path": "worlds/darksuun/locations/artifacts"
+  },
+  "relics": {
+    "id": "371b5109",
+    "name": "artifacts",
+    "path": "worlds/darksuun/locations/artifacts"
+  },
+  "cardinal_central_point": {
+    "id": "b856bbb3",
+    "name": "Cardinal_central_point",
     "path": "worlds/darksuun/locations/cardinal_central_point"
   },
-  "cardinal central point": {
-    "id": "371b5109",
-    "name": "Cardinal Central Point",
+  "the promised land": {
+    "id": "b856bbb3",
+    "name": "Cardinal_central_point",
+    "path": "worlds/darksuun/locations/cardinal_central_point"
+  },
+  "homeland": {
+    "id": "b856bbb3",
+    "name": "Cardinal_central_point",
+    "path": "worlds/darksuun/locations/cardinal_central_point"
+  },
+  "the crater": {
+    "id": "b856bbb3",
+    "name": "Cardinal_central_point",
     "path": "worlds/darksuun/locations/cardinal_central_point"
   },
   "sunlion": {

@@ -1,69 +1,24 @@
 {
-  "id": "371b5109",
+  "id": "b856bbb3",
   "type": "lore",
-  "name": "Cardinal Central Point",
+  "name": "Cardinal_central_point",
+  "aliases": [
+    "the promised land",
+    "homeland",
+    "the crater"
+  ],
   "sections": [
-    {
-      "layout": "hero",
-      "title": "A r t i f a c t s",
-      "images": [
-        "bg1.png"
-      ],
-      "background": "bg1.png",
-      "text": []
-    },
-    {
-      "layout": "split-right",
-      "title": "Origin and Nature of Artifacts",
-      "images": [
-        "img2.png"
-      ],
-      "background": "bg2.png",
-      "text": [
-        "Artifacts encompass a wide variety of objects created, for the most part, by intelligent life forms native to the Crater. These objects may originate from past eras or from the present, and their age does not necessarily determine their complexity or functionality.",
-        "Artifacts serve a broad range of purposes: from utilitarian tools, measuring instruments, and survival devices, to ritual mechanisms, weaponry, containment systems, or technologies whose exact purpose has yet to be determined. Some artifacts remain active or partially operational, while others have become inert due to the passage of time or the extreme environmental conditions.",
-        "When artifacts originate from an ancient era or exhibit a state of fossilization or semi-fossilization, they are commonly referred to as relics. These relics may be found embedded in rock, salt, ash, or other Crater sediments, as well as within ruins and other regions of the netherworld, and their extraction is often difficult without causing damage. In certain cases, fossilization has helped preserve internal or energetic structures that would otherwise have completely degraded, although relics with a high fossilization ratio are generally considered unusable.",
-        "Typically, artifacts are constructed from materials native to the Crater, adapted to its climate, gravity, and specific chemical conditions. However, this is not an absolute requirement: artifacts composed of materials foreign to the environment have been documented, suggesting trade, interregional migration, or the presence of external explorers and entities. Such objects often display anomalous behavior or an unusual resistance to the natural processes of the Crater.",
-        "Due to their diversity and potential risk, artifacts are usually classified and cataloged before any attempt at activation, transportation, or prolonged study."
-      ]
-    },
-    {
-      "layout": "split-right",
-      "title": "Origin and Nature of Artifacts",
-      "images": [
-        "img3.png",
-        "img4.png"
-      ],
-      "background": "bg1.png",
-      "text": "Artifacts may have a wide range of origins. As previously stated, some are the result of artisan fabrication by explorers, while others originate from ancient civilizations that have long since vanished. There are also artifacts of natural origin, formed through geological or energetic processes inherent to the Crater, as well as those created by semi-intelligent life forms that inhabit the Crater and its netherworld.\n\nA particularly significant group consists of artifacts that emerge directly from the Shimmer. These objects are classified as pure artifacts, and their level of power, complexity, or influence is typically far greater than that of conventional artifacts. They often display more defined internal patterns and a far more intense energetic response, making them both highly valuable and exceptionally dangerous\n\nDue to their nature, certain artifacts can be unstable or unpredictable, posing a direct risk to their wielder or user. For this reason, extreme caution is advised when handling, activating, or transporting such objects, and prior analysis is strongly recommended whenever possible.\n\n\n# States and Unbound Forms\n\nSome artifacts are capable of changing state, entering what is known as their “unbound” form. This state manifests under conditions that are not yet fully understood and is characterized by an intense saturation of energy within the artifact’s internal patterns, dramatically enhancing its capabilities.\n\nThe unbound form has only been observed in pure or semi-pure artifacts, meaning those composed almost entirely of materials native to the Crater. Artifacts constructed from external or foreign materials rarely -if ever- exhibit this behavior.\n\n\n# Shimmered Creatures - the felnya\n\nCreatures created through the Shimmer can, from a technical standpoint, be considered artifacts, as they possess similar internal patterns and may also be capable of manifesting an unbound form. However, by convention, the objectification of such entities is avoided.\n\nWhen these creatures exhibit intelligence, they are recognized and treated as persons\n\nWhen they lack intelligence, they are regarded as animals. \n\nIn either case, they are not to be classified or handled as mere objects, unlike inanimate artifacts or relics, even when shared energetic structures, internal patterns, or unbound states are present."
-    },
-    {
-      "layout": "split-right",
-      "title": "Artifact / relic Classification",
-      "images": [
-        "portrait.png"
-      ],
-      "background": "123.png",
-      "text": "Ø — Common\n\nThis is the baseline tier for artifacts. These items are widely found, ordinary objects that may have been crafted or repurposed but have little to no extraordinary property.\n\nThey could be mundane tools, fragments of old tech, or inert objects whose internal structures have fully degraded. They are typically easy to catalog, transport, and study without consequence.\n\n\n★ — Simple\n\nThese artifacts show minor unusual characteristics — subtle energies, faint effects, or simple enchantments. They’re uncommon enough to be noteworthy but not particularly valuable or powerful.\n\nOften utilitarian: simple measuring instruments, low-grade survival tools, or partially functioning devices whose effects are predictable. They might assist in basic tasks but seldom change fortunes.\n\n\n★★ — Tempered\n\nArtifacts at this level are noticeably uncommon and exhibit clear, predictable anomalies or utility. Their effects are stronger, and they might draw attention from scholars or explorers.\n\nThey may contain stable energies or mechanics that require basic preparation to use safely. Their usefulness or influence is visible and consistent, but they are still within the bounds of known artifact behavior.\n\n\n★★★ — Rare\n\nTrue rare artifacts. These objects are hard to find and highly valued because their effects are strong, distinct, and often sought after. Their rarity makes them important — socially, scientifically, or economically.\n\nThey can produce significant benefits or recognizable effects, sometimes requiring skill or tools to harness. Their internal structures may be partially preserved and useful, even after long burial or fossilization.\n\n\n★★★★ — Very Rare\n\nArtifacts at this level are not just uncommon; they are exceptional finds. Their properties are strong, sometimes outside standard classifications, and often tied to ancient craftsmanship or unique phenomena.\n\nMay show complex internal energy patterns, unbound states, or functions that defy simple explanation. Their possession often confers prestige or strategic advantage, and misuse can carry risk.\n\n\n★★★★★ — Extreme\n\nThese objects are extraordinarily rare and border on mythic. Their power, energy signatures, or effects operate beyond conventional understanding or catalogue.\n\nOften associated with primeval eras, lost civilizations, or anomalies of the Shimmer. They can behave unpredictably or exert influence that standard science or arcana cannot fully explain.\n\n\n★★★★★★ — Legendary\n\nRarity meaning\n\nAt this tier, artifacts are legendary and unique. There may be only a handful in existence. Their effects can be profound, paradigm-shifting, or tied to monumental events in history.\n\nMay contain massive preserved structures or strong energy. Their discovery is rare, their study long-term, and their effects could reshape understanding of the world.\n\n\n✦✦✦✦✦✦✦ — Transcendent\n\nRarity meaning\n\nThis is the topmost tier: artifacts beyond classification. They are either one-of-a-kind or represent phenomena that defy existing artifact frameworks altogether.\n\nThese objects could be completely incomprehensible, or operate in ways no current theory predicts. In some cases, merely approaching them might be an event in itself."
-    },
     {
       "layout": "",
       "title": "",
       "images": [],
       "background": "",
-      "text": "Nathan Rufus Rebecca Cardinal central point"
+      "text": ""
     }
   ],
   "extra_trivia": [],
   "notes": "",
   "developer_comments": "",
   "global_style": "",
-  "palette": [
-    "#12372A",
-    "#1B5E20",
-    "#2E7D32",
-    "#43A047",
-    "#81C784",
-    "#E8F5E9"
-  ]
+  "palette": []
 }

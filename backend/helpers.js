@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// --- HELPER 1: Encontrar imágenes (con soporte extendido) ---
+// --- HELPER 1: Find images (with extended extension support) ---
 function getImagesRecursively(dir, fileList = []) {
     if (!fs.existsSync(dir)) return fileList;
     const files = fs.readdirSync(dir);
@@ -24,7 +24,7 @@ function getImagesRecursively(dir, fileList = []) {
     return fileList;
 }
 
-// --- HELPER 2: Reconstruir Diccionario Global ---
+// --- HELPER 2: Rebuild Global Dictionary ---
 function rebuildGlobalDictionary(rootDir) {
     const baseDir = path.join(rootDir, 'worlds');
     const resourcesDir = path.join(rootDir, 'resources');
@@ -48,9 +48,11 @@ function rebuildGlobalDictionary(rootDir) {
                         const relativePath = currentPath.split(path.sep).join('/').split('worlds/')[1];
                         const dictEntry = { id: data.id, name: data.name, path: `worlds/${relativePath}` };
                         
+                        // Map folder name and character name to the entry
                         dictionary[path.basename(currentPath).toLowerCase()] = dictEntry;
                         if (data.name) dictionary[data.name.toLowerCase()] = dictEntry;
 
+                        // Map all aliases to the entry
                         if (data.aliases) {
                             let aliasesArray = [];
                             if (Array.isArray(data.aliases)) {
@@ -75,10 +77,11 @@ function rebuildGlobalDictionary(rootDir) {
 
     scanDir(baseDir);
     fs.writeFileSync(dictPath, JSON.stringify(dictionary, null, 2), 'utf-8');
+    console.log(`[Dictionary] Successfully rebuilt index with ${Object.keys(dictionary).length} keys.`);
     return dictionary;
 }
 
-// Exportamos las funciones para que otros módulos las usen
+// Export functions for use in other modules
 module.exports = {
     getImagesRecursively,
     rebuildGlobalDictionary

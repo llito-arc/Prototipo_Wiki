@@ -10,7 +10,13 @@
       "target_id": "worlds/darksuun/characters/rotes",
       "category": "friend",
       "label": "friend",
-      "context": "rotes"
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/sara",
+      "category": "friend",
+      "label": "friend",
+      "context": ""
     }
   ],
   "title": "chud",
