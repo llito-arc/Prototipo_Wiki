@@ -1,21 +1,23 @@
 {
   "id": "06417b18",
   "type": "",
-  "name": "",
+  "name": "Adair Inoue",
+  "aliases": [],
+  "relationships": [],
   "title": "",
   "profile": {
     "status": "",
-    "age": "",
+    "age": "+300",
     "date_of_birth": "",
-    "place_of_birth": "",
-    "gender": "",
-    "species": "",
+    "place_of_birth": "surface",
+    "gender": "female",
+    "species": "vessel",
     "occupation": "",
     "family": ""
   },
   "appearance": {
-    "height": "",
-    "weight": "",
+    "height": "172",
+    "weight": "52",
     "blood_type": "",
     "hair": "",
     "eyes": "",
@@ -36,19 +38,19 @@
     "skills": ""
   },
   "stats": {
-    "strength": "",
-    "agility": "",
-    "constitution": "",
-    "dexterity": "",
-    "intellect": "",
-    "perception": "",
-    "sanity": "",
-    "charisma": "",
-    "magic": ""
+    "strength": "8",
+    "agility": "8",
+    "constitution": "4",
+    "dexterity": "5",
+    "intellect": "7",
+    "perception": "8",
+    "sanity": "3",
+    "charisma": "4",
+    "magic": "12"
   },
   "extra_trivia": [],
   "notes": "",
-  "developer_comments": null,
+  "developer_comments": "",
   "global_style": "",
   "palette": []
 }

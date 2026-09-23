@@ -1,7 +1,12 @@
 {
   "adair": {
     "id": "06417b18",
-    "name": "",
+    "name": "Adair Inoue",
+    "path": "worlds/darksuun/characters/adair"
+  },
+  "adair inoue": {
+    "id": "06417b18",
+    "name": "Adair Inoue",
     "path": "worlds/darksuun/characters/adair"
   },
   "ceres": {

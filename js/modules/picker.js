@@ -2,14 +2,16 @@ const EntityPicker = {
     async open(query = {}) {
         return new Promise((resolve) => {
             const overlay = document.createElement('div');
-            // FIX 1: Attach the theme-target class so CSS variables cascade into it
-            overlay.className = 'theme-target'; 
             overlay.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.85); backdrop-filter:blur(5px); z-index:9999; display:flex; justify-content:center; align-items:center;';
             
             const modal = document.createElement('div');
-            // FIX 2: Attach it to the modal body as well
-            modal.className = 'theme-target'; 
             modal.style.cssText = 'background:var(--bg-dark, #1e1e1e); width:90%; max-width:1200px; height:85vh; border-radius:12px; border:1px solid var(--accent, #569cd6); overflow-y:auto; position:relative; box-shadow: 0 25px 50px rgba(0,0,0,0.8);';
+            
+            // Only apply the theme classes to the wrappers if we want to absorb the current character's colors
+            if (!query.useGlobalTheme) {
+                overlay.className = 'theme-target'; 
+                modal.className = 'theme-target'; 
+            }
             
             const closeBtn = document.createElement('button');
             closeBtn.innerHTML = '&times; Cancel';
@@ -25,12 +27,13 @@ const EntityPicker = {
             overlay.appendChild(modal);
             document.body.appendChild(overlay);
 
-            // Call your existing DatabaseTemplate
+            // Pass the useGlobalTheme flag down so the DatabaseTemplate knows whether to render its own theme classes
             DatabaseTemplate.render(dbContainer, {
                 onSelect: (selectedId) => {
                     overlay.remove();
                     resolve(selectedId);
-                }
+                },
+                useGlobalTheme: query.useGlobalTheme 
             });
         });
     }

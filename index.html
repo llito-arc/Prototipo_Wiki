@@ -14,9 +14,14 @@
         <div class="sidebar-header">
             <h3 style="color: white; text-align: center; margin: 0;">DARKSUN WIKI</h3>
             
-            <!-- NUEVO BOTÓN DE CREACIÓN -->
+            <!-- ENTRY CREATION -->
             <button class="btn" style="width: 100%; margin-top: 15px; background: var(--accent); color: var(--bg-dark);" onclick="EntryCreator.openModal()">
                 + New Entry
+            </button>
+
+            <!-- ART UPLOAD -->
+            <button class="btn" onclick="if(typeof BatchUploader !== 'undefined') BatchUploader.open(); else alert('BatchUploader is not loaded.');" style="width: 100%; margin-top: 10px; background: var(--accent); color: var(--bg-dark);">
+                🎨 Upload Artwork
             </button>
             
         </div>
@@ -55,7 +60,7 @@
     <script src="js/modules/picker.js"></script>
     <script src="js/templatepages/home.js"></script>
     <script src="js/templatepages/database.js"></script>
-    
+    <script src="js/modules/batchUploader.js"></script>
 
     <!-- Orquestador y App -->
     <script src="js/modules/editor.js"></script>

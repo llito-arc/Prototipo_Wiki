@@ -106,4 +106,67 @@ router.post('/upload-bulk', (req, res) => {
     }
 });
 
+// --- BATCH DISTRIBUTE ARTWORK (Hardened) ---
+router.post('/distribute-artwork', (req, res) => {
+    const { targets, images, metadata } = req.body;
+    
+    if (!targets || !Array.isArray(targets) || targets.length === 0 || !images || !Array.isArray(images)) {
+        return res.status(400).json({ error: "Invalid routing data provided." });
+    }
+
+    try {
+        targets.forEach(targetPath => {
+            // Clean up path formatting to avoid accidental root or duplicate 'worlds' prefixes
+            const cleanRelPath = targetPath.replace(/^[/\\]+/, '');
+            const targetBaseDir = cleanRelPath.startsWith('worlds')
+                ? path.join(rootDir, cleanRelPath)
+                : path.join(rootDir, 'worlds', cleanRelPath);
+
+            const imagesDir = path.join(targetBaseDir, 'images');
+            if (!fs.existsSync(imagesDir)) {
+                fs.mkdirSync(imagesDir, { recursive: true });
+            }
+
+            // Safe gallery.json read
+            const galleryJsonPath = path.join(targetBaseDir, 'gallery.json');
+            let galleryData = {};
+            if (fs.existsSync(galleryJsonPath)) {
+                try {
+                    const raw = fs.readFileSync(galleryJsonPath, 'utf-8').trim();
+                    if (raw) galleryData = JSON.parse(raw);
+                } catch (parseErr) {
+                    console.warn(`[Server] Warning: Could not parse gallery.json at ${galleryJsonPath}. Reinitializing.`);
+                    galleryData = {};
+                }
+            }
+
+            // Process and write each file
+            images.forEach(img => {
+                if (!img.data || !img.filename) return;
+
+                const base64Data = img.data.replace(/^data:image\/\w+;base64,/, "");
+                const buffer = Buffer.from(base64Data, 'base64');
+                const safeFilename = path.basename(img.filename);
+                
+                fs.writeFileSync(path.join(imagesDir, safeFilename), buffer);
+                
+                galleryData[safeFilename] = {
+                    descripcion: (metadata && metadata.descripcion) ? metadata.descripcion : "",
+                    software: (metadata && metadata.software) ? metadata.software : "",
+                    creation_date: (metadata && metadata.creation_date) ? metadata.creation_date : ""
+                };
+            });
+
+            // Write back to gallery.json
+            fs.writeFileSync(galleryJsonPath, JSON.stringify(galleryData, null, 2), 'utf-8');
+            console.log(`[Server] 🖼️ Successfully distributed artwork to: ${targetBaseDir}`);
+        });
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error("[Server] Error distributing images:", error);
+        res.status(500).json({ error: error.message || "Error saving images across targets." });
+    }
+});
+
 module.exports = router;
