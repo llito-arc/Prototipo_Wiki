@@ -24,33 +24,51 @@ app.use('/api', readwriteRoutes);
 app.use('/api', filemanagerRoutes);
 app.use('/api', systemRoutes);
 
+// --- LIVE RELOAD (SERVER-SENT EVENTS) ---
+let clients = [];
+app.get('/api/live-reload', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders();
+    clients.push(res);
+    req.on('close', () => { clients = clients.filter(client => client !== res); });
+});
+
+const notifyClients = () => {
+    clients.forEach(client => client.write(`data: reload\n\n`));
+};
+
 // --- FILE WATCHER IMPLEMENTATION ---
 let rebuildTimeout;
 
-// Watch the entire 'worlds' directory for any changes
 const watcher = chokidar.watch(path.join(__dirname, 'worlds'), {
     persistent: true,
-    ignoreInitial: true // Prevents rebuilding the dictionary for every file on startup
+    ignoreInitial: true,
+    ignorePermissionErrors: true, // Prevents Windows locking crashes
+    awaitWriteFinish: { stabilityThreshold: 500, pollInterval: 100 } 
 });
 
 const triggerRebuild = (event, changedPath) => {
-    // Only rebuild if the changed file is a data.json file
-    if (changedPath.endsWith('data.json')) {
+    if (changedPath.endsWith('data.json') || event.includes('Directory')) {
         clearTimeout(rebuildTimeout);
-        // Use a 1-second debounce so saving multiple files quickly only rebuilds once
+        // We use a 1.5-second delay to ensure Windows has fully finished deleting/creating files
         rebuildTimeout = setTimeout(() => {
-            console.log(`[Watcher] ${event} detected in ${path.basename(changedPath)}. Rebuilding dictionary...`);
+            console.log(`[Watcher] ${event} detected. Rebuilding dictionary...`);
             rebuildGlobalDictionary(__dirname);
-        }, 1000);
+            notifyClients(); // Ping the browser to refresh!
+        }, 1500);
     }
 };
 
-// Listen for file additions, modifications, and deletions
 watcher
     .on('add', (filePath) => triggerRebuild('File addition', filePath))
     .on('change', (filePath) => triggerRebuild('File change', filePath))
-    .on('unlink', (filePath) => triggerRebuild('File deletion', filePath));
-
+    .on('unlink', (filePath) => triggerRebuild('File deletion', filePath))
+    .on('addDir', (dirPath) => triggerRebuild('Directory addition', dirPath))
+    .on('unlinkDir', (dirPath) => triggerRebuild('Directory deletion', dirPath))
+    .on('error', error => console.log(`[Watcher] Handled file lock gracefully: ${error.message}`));
+    
 // --- START SERVER ---
 app.listen(PORT, () => {
     console.log(`\n=========================================`);

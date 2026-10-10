@@ -14,6 +14,11 @@
     "name": "Ceres",
     "path": "worlds/darksuun/characters/ceres"
   },
+  "fernir": {
+    "id": "3c3e89e1",
+    "name": "Fernir",
+    "path": "worlds/darksuun/characters/fernir"
+  },
   "ganymede": {
     "id": "278a4cf5",
     "name": "ganymede",
@@ -28,6 +33,11 @@
     "id": "c0b278a1",
     "name": "Leonelias",
     "path": "worlds/darksuun/characters/leonelias"
+  },
+  "narer": {
+    "id": "e8cbddb1",
+    "name": "Narer",
+    "path": "worlds/darksuun/characters/narer"
   },
   "nathan": {
     "id": "fed98b1f",
@@ -86,8 +96,13 @@
   },
   "sara": {
     "id": "a4484992",
-    "name": "sara",
+    "name": "Sara",
     "path": "worlds/darksuun/characters/sara"
+  },
+  "tenary": {
+    "id": "41b41913",
+    "name": "Tenary",
+    "path": "worlds/darksuun/characters/tenary"
   },
   "uroboro": {
     "id": "126d46ec",
@@ -134,25 +149,30 @@
     "name": "artifacts",
     "path": "worlds/darksuun/locations/artifacts"
   },
-  "cardinal_central_point": {
+  "cardinal central point": {
     "id": "b856bbb3",
-    "name": "Cardinal_central_point",
-    "path": "worlds/darksuun/locations/cardinal_central_point"
+    "name": "Cardinal central point",
+    "path": "worlds/darksuun/locations/cardinal central point"
   },
   "the promised land": {
     "id": "b856bbb3",
-    "name": "Cardinal_central_point",
-    "path": "worlds/darksuun/locations/cardinal_central_point"
+    "name": "Cardinal central point",
+    "path": "worlds/darksuun/locations/cardinal central point"
   },
   "homeland": {
     "id": "b856bbb3",
-    "name": "Cardinal_central_point",
-    "path": "worlds/darksuun/locations/cardinal_central_point"
+    "name": "Cardinal central point",
+    "path": "worlds/darksuun/locations/cardinal central point"
   },
   "the crater": {
     "id": "b856bbb3",
-    "name": "Cardinal_central_point",
-    "path": "worlds/darksuun/locations/cardinal_central_point"
+    "name": "Cardinal central point",
+    "path": "worlds/darksuun/locations/cardinal central point"
+  },
+  "glom": {
+    "id": "1358465d",
+    "name": "Glom",
+    "path": "worlds/wordy/characters/glom"
   },
   "sunlion": {
     "id": "182b9fbb",

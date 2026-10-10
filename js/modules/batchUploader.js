@@ -162,7 +162,6 @@ const BatchUploader = {
         return new Promise((resolve) => {
             const img = new Image();
             img.onload = () => {
-                // Create an invisible native browser canvas
                 const canvas = document.createElement('canvas');
                 const w = img.width;
                 const h = img.height;
@@ -172,17 +171,15 @@ const BatchUploader = {
                 const ctx = canvas.getContext('2d');
                 ctx.drawImage(img, 0, 0);
                 
-                // Get raw pixel data
                 const imgData = ctx.getImageData(0, 0, w, h);
                 const data = imgData.data;
                 
-                // Extremely fast TypedArrays for the flood-fill queue
                 const qX = new Int32Array(w * h);
                 const qY = new Int32Array(w * h);
                 const visited = new Uint8Array(w * h);
                 let head = 0, tail = 0;
 
-                // 1. Seed the algorithm from all 4 borders of the canvas
+                // 1. Seed borders
                 for (let x = 0; x < w; x++) {
                     qX[tail] = x; qY[tail] = 0; visited[x] = 1; tail++;
                     qX[tail] = x; qY[tail] = h - 1; visited[(h - 1) * w + x] = 1; tail++;
@@ -192,24 +189,55 @@ const BatchUploader = {
                     qX[tail] = w - 1; qY[tail] = y; visited[y * w + (w - 1)] = 1; tail++;
                 }
 
-                // 2. Flood-fill inward until we hit a dark color (lineart)
+                // PASS 1: Aggressive Flood Fill (Lowered from 240 to 180 to eat more light gray)
                 while (head < tail) {
                     const x = qX[head]; const y = qY[head]; head++;
                     const idx = (y * w + x) * 4;
                     
-                    // If pixel is pure or near-pure white (RGB > 240)
-                    if (data[idx] >= 240 && data[idx + 1] >= 240 && data[idx + 2] >= 240) {
-                        data[idx + 3] = 0; // Make this pixel completely transparent
+                    if (data[idx] >= 180 && data[idx + 1] >= 180 && data[idx + 2] >= 180) {
+                        data[idx + 3] = 0; 
                         
-                        // Queue neighboring pixels
                         if (x + 1 < w && !visited[y * w + (x + 1)]) { visited[y * w + (x + 1)] = 1; qX[tail] = x + 1; qY[tail] = y; tail++; }
                         if (x - 1 >= 0 && !visited[y * w + (x - 1)]) { visited[y * w + (x - 1)] = 1; qX[tail] = x - 1; qY[tail] = y; tail++; }
                         if (y + 1 < h && !visited[(y + 1) * w + x]) { visited[(y + 1) * w + x] = 1; qX[tail] = x; qY[tail] = y + 1; tail++; }
                         if (y - 1 >= 0 && !visited[(y - 1) * w + x]) { visited[(y - 1) * w + x] = 1; qX[tail] = x; qY[tail] = y - 1; tail++; }
                     }
                 }
+
+                // PASS 2: Morphological Edge Defringing (Halo Removal)
+                const toErase = [];
+                const toSoften = [];
                 
-                // Write processed pixels back to canvas and convert to PNG data URL
+                // Scan inner pixels to find edges touching transparency
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const idx = (y * w + x) * 4;
+                        
+                        // If current pixel is visible
+                        if (data[idx + 3] > 0) {
+                            // Check if any of its 4 neighbors are completely transparent
+                            if (data[idx - 4 + 3] === 0 || data[idx + 4 + 3] === 0 || 
+                                data[((y - 1) * w + x) * 4 + 3] === 0 || data[((y + 1) * w + x) * 4 + 3] === 0) {
+                                
+                                // Calculate pixel brightness
+                                const brightness = (data[idx] + data[idx+1] + data[idx+2]) / 3;
+                                
+                                // If the edge is lighter than mid-gray, it's a halo pixel. Erase it.
+                                if (brightness > 140) {
+                                    toErase.push(idx);
+                                } else {
+                                    // If it's a dark lineart edge, soften it slightly for smooth anti-aliasing
+                                    toSoften.push(idx);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Apply the calculated erosion and softening
+                for (let i = 0; i < toErase.length; i++) data[toErase[i] + 3] = 0;
+                for (let i = 0; i < toSoften.length; i++) data[toSoften[i] + 3] = 160; 
+                
                 ctx.putImageData(imgData, 0, 0);
                 resolve(canvas.toDataURL('image/png'));
             };

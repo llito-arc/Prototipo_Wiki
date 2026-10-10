@@ -84,4 +84,13 @@ router.get('/dictionary', (req, res) => {
     }
 });
 
+// --- RESTART SERVER ALGORITHM ---
+router.post('/restart', (req, res) => {
+    console.log("[Server] Restart command received from frontend. Rebooting...");
+    res.json({ success: true });
+    // Give the server 500ms to send the success message to the browser, then kill the process.
+    // The launch.bat file will instantly catch the exit and boot it back up.
+    setTimeout(() => process.exit(0), 500); 
+});
+
 module.exports = router;

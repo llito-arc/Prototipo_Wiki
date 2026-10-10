@@ -1,12 +1,55 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const { exiftool } = require('exiftool-vendored');
 
 const router = express.Router();
 const rootDir = path.join(__dirname, '..');
 
-// --- NUEVO ENDPOINT: Guardar datos extra y cambios FÍSICOS de la Galería ---
-router.post('/save-physical-gallery', (req, res) => {
+// --- ENDPOINT: Live EXIF Reading ---
+router.get('/read-exif', async (req, res) => {
+    const targetPath = req.query.path;
+    if (!targetPath) return res.status(400).json({ error: "No path provided" });
+
+    try {
+        const cleanPath = decodeURIComponent(targetPath);
+        const fullPath = path.join(rootDir, cleanPath);
+        
+        if (!fs.existsSync(fullPath)) {
+            return res.status(404).json({ error: "File not found" });
+        }
+
+        const tags = await exiftool.read(fullPath);
+        const fileStats = fs.statSync(fullPath); 
+        
+        let creationDate = "";
+        // Look for the date in the native ExifTool metadata
+        const dateObj = tags.CreateDate || tags.DateTimeOriginal || tags.CreationTime;
+        
+        if (dateObj && dateObj.year && dateObj.month && dateObj.day) {
+            const yyyy = dateObj.year;
+            const mm = String(dateObj.month).padStart(2, '0');
+            const dd = String(dateObj.day).padStart(2, '0');
+            creationDate = `${yyyy}-${mm}-${dd}`;
+        } else if (fileStats.birthtime || fileStats.mtime) {
+            // FALLBACK: If EXIF is somehow empty, grab the physical Windows OS date
+            const b = fileStats.birthtime || fileStats.mtime;
+            creationDate = `${b.getFullYear()}-${String(b.getMonth() + 1).padStart(2, '0')}-${String(b.getDate()).padStart(2, '0')}`;
+        }
+
+        res.json({
+            creation_date: creationDate,
+            descripcion: tags.Description || "",
+            software: tags.Software || ""
+        });
+    } catch (error) {
+        console.error("[Server] Error reading EXIF:", error);
+        res.status(500).json({ error: "Failed to read EXIF" });
+    }
+});
+
+// --- ENDPOINT: Write Physical EXIF Data ---
+router.post('/save-physical-gallery', async (req, res) => {
     const { entryId, oldImgUrl, newFilename, metadata } = req.body;
 
     if (!entryId || !oldImgUrl || !newFilename) {
@@ -14,13 +57,14 @@ router.post('/save-physical-gallery', (req, res) => {
     }
 
     try {
-        const oldFilePath = path.join(rootDir, oldImgUrl);
+        const cleanOldUrl = decodeURIComponent(oldImgUrl);
+        const oldFilePath = path.join(rootDir, cleanOldUrl);
         const targetDir = path.dirname(oldFilePath); 
         const newFilePath = path.join(targetDir, newFilename);
         
         const oldFilename = path.basename(oldFilePath);
 
-        // 1. RENOMBRAR EL ARCHIVO FÍSICO
+        // 1. RENAME PHYSICAL FILE
         if (oldFilename !== newFilename) {
             if (fs.existsSync(oldFilePath)) {
                 fs.renameSync(oldFilePath, newFilePath);
@@ -30,54 +74,41 @@ router.post('/save-physical-gallery', (req, res) => {
             }
         }
 
-        // 2. ACTUALIZAR GALLERY.JSON
-        const entryDir = path.join(rootDir, entryId);
-        const galleryJsonPath = path.join(entryDir, 'gallery.json');
-        let galleryData = {};
+        // 2. INJECT EXIF METADATA AND FORCE SYSTEM DATES
+        const exifPayload = {};
+        const extraArgs = ['-overwrite_original']; // We will push raw CLI commands into this array
+
+        if (metadata.descripcion !== undefined) exifPayload.Description = metadata.descripcion;
+        if (metadata.software !== undefined) exifPayload.Software = metadata.software;
         
-        if (fs.existsSync(galleryJsonPath)) {
-            const rawGallery = fs.readFileSync(galleryJsonPath, 'utf-8');
-            galleryData = JSON.parse(rawGallery);
+        if (metadata.creation_date) {
+            const formattedDate = metadata.creation_date.replace(/-/g, ':') + " 12:00:00";
+            exifPayload.AllDates = formattedDate; 
+            
+            // THE FIX: Bypass the JS payload filter and push the system dates directly into the ExifTool CLI
+            extraArgs.push(`-FileModifyDate=${formattedDate}`);
+            extraArgs.push(`-FileCreateDate=${formattedDate}`);
         }
 
-        if (oldFilename !== newFilename && galleryData[oldFilename]) {
-            galleryData[newFilename] = galleryData[oldFilename];
-            delete galleryData[oldFilename];
+        // Write the physical data into the file 
+        await exiftool.write(newFilePath, exifPayload, extraArgs);
+
+        // BACKUP: Force Node.js to double-tap the system timestamps to guarantee Windows updates them
+        if (metadata.creation_date) {
+            try {
+                const jsDate = new Date(metadata.creation_date + "T12:00:00");
+                fs.utimesSync(newFilePath, jsDate, jsDate);
+            } catch (e) {
+                console.warn("[Server] OS Timestamp override skipped (File locked by Windows)");
+            }
         }
 
-        if (!galleryData[newFilename]) {
-            galleryData[newFilename] = {};
-        }
-        
-        galleryData[newFilename].descripcion = metadata.descripcion;
-        galleryData[newFilename].software = metadata.software;
-        galleryData[newFilename].creation_date = metadata.creation_date;
-
-        fs.writeFileSync(galleryJsonPath, JSON.stringify(galleryData, null, 2), 'utf-8');
-        console.log(`[Server] 💾 Metadatos guardados en: ${entryId}/gallery.json`);
-
+        console.log(`[Server] EXIF metadata injected into: ${newFilename}`);
         res.json({ success: true });
 
     } catch (error) {
-        console.error(`[Server] ❌ Error físico en galería:`, error);
-        res.status(500).json({ error: "Error interno del servidor alterando los archivos." });
-    }
-});
-
-// --- GUARDAR SOLO METADATOS DE GALERÍA ---
-router.post('/save-gallery', (req, res) => {
-    const { id, metadata } = req.body;
-
-    if (!id || !metadata) return res.status(400).json({ error: "Faltan datos." });
-
-    try {
-        const targetPath = path.join(rootDir, id, 'gallery.json');
-        fs.writeFileSync(targetPath, JSON.stringify(metadata, null, 2), 'utf-8');
-        console.log(`[Server] 🖼️ Metadatos de galería guardados en: ${id}/gallery.json`);
-        res.json({ success: true });
-    } catch (error) {
-        console.error(`[Server] ❌ Error guardando galería en ${id}:`, error);
-        res.status(500).json({ error: "Error interno" });
+        console.error(`[Server] File manipulation error:`, error);
+        res.status(500).json({ error: "Internal server error occurred while manipulating files." });
     }
 });
 
@@ -89,8 +120,7 @@ router.post('/upload-bulk', (req, res) => {
         return res.status(400).json({ error: "Invalid data" });
     }
 
-    const dir = path.join(rootDir, targetPath);
-    
+    const dir = path.join(rootDir, decodeURIComponent(targetPath));
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
     try {
@@ -106,8 +136,8 @@ router.post('/upload-bulk', (req, res) => {
     }
 });
 
-// --- BATCH DISTRIBUTE ARTWORK (Hardened) ---
-router.post('/distribute-artwork', (req, res) => {
+// --- BATCH DISTRIBUTE ARTWORK (EXIF Hardened) ---
+router.post('/distribute-artwork', async (req, res) => {
     const { targets, images, metadata } = req.body;
     
     if (!targets || !Array.isArray(targets) || targets.length === 0 || !images || !Array.isArray(images)) {
@@ -115,57 +145,98 @@ router.post('/distribute-artwork', (req, res) => {
     }
 
     try {
-        targets.forEach(targetPath => {
-            // Clean up path formatting to avoid accidental root or duplicate 'worlds' prefixes
-            const cleanRelPath = targetPath.replace(/^[/\\]+/, '');
+        for (const targetPath of targets) {
+            const cleanRelPath = decodeURIComponent(targetPath).replace(/^[/\\]+/, '');
             const targetBaseDir = cleanRelPath.startsWith('worlds')
                 ? path.join(rootDir, cleanRelPath)
                 : path.join(rootDir, 'worlds', cleanRelPath);
 
             const imagesDir = path.join(targetBaseDir, 'images');
-            if (!fs.existsSync(imagesDir)) {
-                fs.mkdirSync(imagesDir, { recursive: true });
-            }
+            if (!fs.existsSync(imagesDir)) fs.mkdirSync(imagesDir, { recursive: true });
 
-            // Safe gallery.json read
-            const galleryJsonPath = path.join(targetBaseDir, 'gallery.json');
-            let galleryData = {};
-            if (fs.existsSync(galleryJsonPath)) {
-                try {
-                    const raw = fs.readFileSync(galleryJsonPath, 'utf-8').trim();
-                    if (raw) galleryData = JSON.parse(raw);
-                } catch (parseErr) {
-                    console.warn(`[Server] Warning: Could not parse gallery.json at ${galleryJsonPath}. Reinitializing.`);
-                    galleryData = {};
-                }
-            }
-
-            // Process and write each file
-            images.forEach(img => {
-                if (!img.data || !img.filename) return;
+            for (const img of images) {
+                if (!img.data || !img.filename) continue;
 
                 const base64Data = img.data.replace(/^data:image\/\w+;base64,/, "");
                 const buffer = Buffer.from(base64Data, 'base64');
                 const safeFilename = path.basename(img.filename);
+                const fullImagePath = path.join(imagesDir, safeFilename);
                 
-                fs.writeFileSync(path.join(imagesDir, safeFilename), buffer);
+                fs.writeFileSync(fullImagePath, buffer);
                 
-                galleryData[safeFilename] = {
-                    descripcion: (metadata && metadata.descripcion) ? metadata.descripcion : "",
-                    software: (metadata && metadata.software) ? metadata.software : "",
-                    creation_date: (metadata && metadata.creation_date) ? metadata.creation_date : ""
-                };
-            });
+                // Inject EXIF immediately during batch uploads
+                const exifPayload = {};
+                const extraArgs = ['-overwrite_original'];
 
-            // Write back to gallery.json
-            fs.writeFileSync(galleryJsonPath, JSON.stringify(galleryData, null, 2), 'utf-8');
-            console.log(`[Server] 🖼️ Successfully distributed artwork to: ${targetBaseDir}`);
-        });
+                if (metadata && metadata.descripcion) exifPayload.Description = metadata.descripcion;
+                if (metadata && metadata.software) exifPayload.Software = metadata.software;
+                if (metadata && metadata.creation_date) {
+                    const formattedDate = metadata.creation_date.replace(/-/g, ':') + " 12:00:00";
+                    exifPayload.AllDates = formattedDate;
+                    
+                    extraArgs.push(`-FileModifyDate=${formattedDate}`);
+                    extraArgs.push(`-FileCreateDate=${formattedDate}`);
+                }
+                
+                if (Object.keys(exifPayload).length > 0 || extraArgs.length > 1) {
+                    await exiftool.write(fullImagePath, exifPayload, extraArgs);
+                    
+                    if (metadata && metadata.creation_date) {
+                        try {
+                            const jsDate = new Date(metadata.creation_date + "T12:00:00");
+                            fs.utimesSync(fullImagePath, jsDate, jsDate);
+                        } catch (e) {}
+                    }
+                }
+            }
+            console.log(`[Server] 🖼️ Successfully distributed artwork, EXIF, & OS Dates to: ${targetBaseDir}`);
+        }
 
         res.json({ success: true });
     } catch (error) {
         console.error("[Server] Error distributing images:", error);
         res.status(500).json({ error: error.message || "Error saving images across targets." });
+    }
+});
+
+// --- ENDPOINT: Bulk Update Timeline Dates ---
+router.post('/bulk-update-dates', async (req, res) => {
+    const { updates } = req.body;
+    
+    if (!updates || !Array.isArray(updates)) {
+        return res.status(400).json({ error: "Invalid payload provided." });
+    }
+
+    try {
+        for (const item of updates) {
+            const cleanPath = decodeURIComponent(item.filePath);
+            const fullPath = path.join(rootDir, cleanPath);
+            
+            if (fs.existsSync(fullPath) && item.exactTime) {
+                // Accepts the precise hours/minutes calculated by the frontend timeline
+                const formattedDate = item.exactTime.replace(/-/g, ':');
+                
+                const exifPayload = { AllDates: formattedDate };
+                const extraArgs = [
+                    '-overwrite_original',
+                    `-FileModifyDate=${formattedDate}`,
+                    `-FileCreateDate=${formattedDate}`
+                ];
+                
+                await exiftool.write(fullPath, exifPayload, extraArgs);
+                
+                try {
+                    // Update OS files system with precise slider times
+                    const jsDate = new Date(item.exactTime.replace(' ', 'T'));
+                    fs.utimesSync(fullPath, jsDate, jsDate);
+                } catch (e) {}
+            }
+        }
+        console.log(`[Server] 🕒 Timeline successfully bulk-updated with precision.`);
+        res.json({ success: true });
+    } catch (error) {
+        console.error("[Server] Error updating timeline:", error);
+        res.status(500).json({ error: "Error updating dates." });
     }
 });
 

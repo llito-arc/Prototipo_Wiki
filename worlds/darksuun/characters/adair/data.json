@@ -52,5 +52,12 @@
   "notes": "",
   "developer_comments": "",
   "global_style": "",
-  "palette": []
+  "palette": [
+    "#210707",
+    "#2e0000",
+    "#c22e2e",
+    "#fe9595",
+    "#db5757",
+    "#ff0000"
+  ]
 }

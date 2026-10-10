@@ -39,3 +39,6 @@ echo.
 echo =========================================
 start "" http://localhost:3000
 node server.js
+echo Server was restarted or stopped. Rebooting in 1 second...
+timeout /t 1 /nobreak > NUL
+goto start

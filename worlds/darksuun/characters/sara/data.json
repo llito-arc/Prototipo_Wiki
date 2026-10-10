@@ -1,7 +1,16 @@
 {
   "id": "a4484992",
   "type": "character",
-  "name": "sara",
+  "name": "Sara",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "",
+      "label": "",
+      "context": ""
+    }
+  ],
   "title": "",
   "profile": {
     "status": "",
@@ -51,11 +60,11 @@
   "developer_comments": "",
   "global_style": "",
   "palette": [
-    "#10050F",
-    "#d3218929",
+    "#170815",
+    "#d321892c",
     "#d7ae56",
-    "#cc3784",
-    "#8c6e80",
-    "#ff229b"
+    "#e34597",
+    "#b3005f",
+    "#ec138a"
   ]
 }

@@ -2,13 +2,13 @@
  * ====================================================================
  * CORE APPLICATION CONTROLLER & CLIENT-SIDE ROUTER
  * ====================================================================
- * Centraliza la navegación, el estado global y la delegación de plantillas.
+ * Centralizes navigation, global state, and template delegation.
  */
 
 window.wikiData = {};
 
 // ====================================================================
-// 1. REGISTRO DE PLANTILLAS
+// 1. TEMPLATE REGISTRY
 // ====================================================================
 
 const staticRoutes = {
@@ -20,19 +20,19 @@ const staticRoutes = {
     }
 };
 
-// Ahora el router asigna las plantillas de forma directa, limpia y uniforme.
+// The router assigns templates cleanly and uniformly
 const dynamicTemplateHandlers = {
     'character': (container, entry) => {
         if (typeof CharacterTemplate !== 'undefined') {
             container.innerHTML = ''; 
-            // Personajes usa el orden original: (datos, caja)
+            // Characters use original order: (data, container)
             CharacterTemplate.render(entry, container); 
         }
     },
     'lore': (container, entry) => {
         if (typeof LoreTemplate !== 'undefined') {
             container.innerHTML = '';
-            // Lore usa el orden inverso: (caja, datos)
+            // Lore uses reverse order: (container, data)
             LoreTemplate.render(entry, container);
         }
     },
@@ -43,8 +43,9 @@ const dynamicTemplateHandlers = {
         }
     }
 };
+
 // ====================================================================
-// 2. MOTOR DE ENRUTAMIENTO Y VISTAS
+// 2. ROUTING ENGINE & VIEWS
 // ====================================================================
 
 function setVisibleContainer(activeViewId) {
@@ -64,43 +65,43 @@ async function handleRoute() {
     const rawHash = window.location.hash.substring(1);
     const hash = (!rawHash || rawHash === '') ? 'home' : rawHash;
 
-    // --- CASO A: RUTAS ESTÁTICAS (Home, Base de Datos) ---
+    // --- CASE A: STATIC ROUTES (Home, Database) ---
     if (staticRoutes[hash]) {
         if (typeof ThemeManager !== 'undefined') ThemeManager.resetTheme();
         
         setVisibleContainer('welcome');
         const viewContainer = document.getElementById('welcome');
-        viewContainer.innerHTML = ''; // Limpieza de seguridad
+        viewContainer.innerHTML = ''; // Safety cleanup
         
         staticRoutes[hash](viewContainer);
         return;
     }
 
-    // --- CASO B: CONTENIDO DINÁMICO (Personajes, Lore, etc.) ---
+    // --- CASE B: DYNAMIC CONTENT (Characters, Lore, etc.) ---
     try {
         const response = await fetch(`/api/entry?id=${encodeURIComponent(hash)}`);
 
         if (response.ok) {
             const entry = await response.json();
 
-            // 1. Aplicamos el tema una sola vez desde aquí
+            // 1. Apply the theme once from here
             if (typeof ThemeManager !== 'undefined') ThemeManager.applyTheme(entry);
 
-            // 2. Preparamos el contenedor
+            // 2. Prepare the container
             setVisibleContainer('entryView');
             const viewContainer = document.getElementById('entryView');
 
-            // 3. Renderizamos directamente la plantilla adecuada
+            // 3. Render directly using the appropriate template
             const entryType = (entry.data && entry.data.type) ? entry.data.type.toLowerCase() : 'character';
             const renderHandler = dynamicTemplateHandlers[entryType] || dynamicTemplateHandlers['character'];
 
             renderHandler(viewContainer, entry);
         } else {
-            console.warn(`[Router] Entrada no encontrada: "${hash}". Redirigiendo a home.`);
+            console.warn(`[Router] Entry not found: "${hash}". Redirecting to home.`);
             fallbackToHome();
         }
     } catch (error) {
-        console.error(`[Router] Error de red o servidor cargando "${hash}":`, error);
+        console.error(`[Router] Network or server error loading "${hash}":`, error);
         fallbackToHome();
     }
 }
@@ -111,11 +112,11 @@ function fallbackToHome() {
 }
 
 // ====================================================================
-// 3. INICIALIZACIÓN DE LA APLICACIÓN
+// 3. APPLICATION INITIALIZATION & LIVE RELOAD
 // ====================================================================
 
 document.addEventListener('DOMContentLoaded', async () => {
-    // EL ARREGLO: Añadimos 'await' para que la app no arranque hasta tener el diccionario
+    // Wait for the dictionary to build before booting the app
     if (typeof Supervisor !== 'undefined') await Supervisor.init();
 
     try {
@@ -129,14 +130,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.addEventListener('hashchange', handleRoute);
         handleRoute();
 
+        // --- LISTEN FOR LIVE UPDATES (SERVER-SENT EVENTS) ---
+        const liveReloadStream = new EventSource('/api/live-reload');
+        liveReloadStream.onmessage = async (event) => {
+            if (event.data === 'reload') {
+                console.log("[App] Background changes detected. Updating UI silently...");
+                
+                // 1. SILENT SIDEBAR REFRESH: Fetch the new index and redraw the menu
+                try {
+                    const response = await fetch(`/api/wiki-index?t=${Date.now()}`);
+                    if (response.ok) {
+                        const wikiIndex = await response.json();
+                        if (typeof Sidebar !== 'undefined') Sidebar.render(wikiIndex);
+                    }
+                } catch (e) {
+                    console.error("[App] Failed to update sidebar:", e);
+                }
+
+                // 2. SILENT DATABASE REFRESH: If the user is looking at the database grid, update it
+                if (window.location.hash === '#database' && typeof DatabaseTemplate !== 'undefined') {
+                    // Re-render the database without losing the current search filter
+                    const searchInput = document.getElementById('db-search-input');
+                    const currentFilter = searchInput ? searchInput.value : '';
+                    DatabaseTemplate.render(document.getElementById('welcome')).then(() => {
+                        DatabaseTemplate.renderUI(currentFilter);
+                    });
+                }
+            }
+        };
+
     } catch (error) {
-        console.error('[App] Fallo de conexión con el servidor local:', error);
+        console.error('[App] Connection failed with the local server:', error);
         const welcomeEl = document.getElementById('welcome');
         if (welcomeEl) {
             welcomeEl.innerHTML = `
                 <div style="padding: 40px; text-align: center;">
-                    <h2 style="color: #ef4444; margin-bottom: 10px;">Error de Conexión</h2>
-                    <p style="color: #888;">Asegúrate de que el servidor Node.js (server.js) está funcionando en la terminal.</p>
+                    <h2 style="color: #ef4444; margin-bottom: 10px;">Connection Error</h2>
+                    <p style="color: #888;">Ensure that the Node.js server (server.js) is running in the terminal.</p>
                 </div>
             `;
         }
@@ -144,17 +174,35 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // ====================================================================
-// 4. INTERCEPCIÓN DE ENLACES DEL SUPERVISOR
+// 4. SUPERVISOR LINK INTERCEPTION
 // ====================================================================
 document.body.addEventListener('click', (e) => {
-    // Busca si el clic ocurrió sobre (o dentro de) un enlace mágico
+    // Check if the click occurred on (or inside) a magic link
     const link = e.target.closest('.wiki-link');
     if (link) {
         e.preventDefault(); 
         const targetPath = link.getAttribute('data-path');
         if (targetPath) {
-            // Inyectamos la ruta en el hash, lo que dispara tu handleRoute() automáticamente
+            // Inject the path into the hash, automatically triggering handleRoute()
             window.location.hash = targetPath;
         }
     }
 });
+
+// ====================================================================
+// 5. GLOBAL UTILITIES
+// ====================================================================
+
+// Attached to the window object so any inline onclick="" button can trigger a server reboot
+window.restartServer = async function() {
+    if (!confirm("Are you sure you want to reboot the local server?")) return;
+    try {
+        await fetch('/api/restart', { method: 'POST' });
+        console.log("[App] Server restarting...");
+        
+        // Give the .bat file 3 seconds to boot the server back up, then refresh the page
+        setTimeout(() => window.location.reload(), 3000); 
+    } catch (e) {
+        console.error("[App] Failed to send restart command", e);
+    }
+};

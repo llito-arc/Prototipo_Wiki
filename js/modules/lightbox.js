@@ -1,9 +1,8 @@
 /**
  * LIGHTBOX MODULE
- * Handles the interactive image viewer, cursor-anchored zoom, free-pan navigation, and metadata editing.
+ * Handles the interactive image viewer, cursor-anchored zoom, free-pan navigation, and EXIF metadata editing.
  */
 const Lightbox = {
-    metadata: {},
     entryId: null,
     images: [],
     currentIndex: 0,
@@ -15,10 +14,9 @@ const Lightbox = {
     panY: 0,
     currentScale: 1,
 
-    setContext(imagesArray, entryId, galleryMetadata) {
+    setContext(imagesArray, entryId) {
         this.images = imagesArray || [];
         this.entryId = entryId;
-        this.metadata = galleryMetadata || {};
     },
 
     initHTML() {
@@ -39,10 +37,12 @@ const Lightbox = {
                 
                 .lb-input { background: var(--bg-dark, #121212); color: var(--text-main, #fff); border: 1px solid var(--border, #444); padding: 12px; border-radius: 6px; width: 100%; box-sizing: border-box; font-family: inherit; transition: border-color 0.2s; }
                 .lb-input:focus { outline: none; border-color: var(--accent, #569cd6); box-shadow: 0 0 5px rgba(255,255,255,0.1); }
+                .lb-input:disabled { opacity: 0.5; cursor: not-allowed; }
                 
                 .lb-save-btn { background: var(--accent, #d32f2f); color: #fff; padding: 14px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: filter 0.2s, transform 0.1s; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
                 .lb-save-btn:hover { filter: brightness(1.15); }
                 .lb-save-btn:active { transform: translateY(2px); }
+                .lb-save-btn:disabled { background: var(--border, #444); cursor: not-allowed; filter: none; transform: none; }
             </style>
         `;
 
@@ -69,11 +69,11 @@ const Lightbox = {
                             <input type="text" id="lb-filename" class="lb-input" style="font-weight: bold;">
                         </div>
                         <div>
-                            <label style="display:block; font-size: 0.85em; opacity: 0.8; margin-bottom: 6px;">Creation Date (Lore/Art):</label>
+                            <label style="display:block; font-size: 0.85em; opacity: 0.8; margin-bottom: 6px;">Creation Date (EXIF):</label>
                             <input type="date" id="lb-date" class="lb-input" style="color-scheme: dark;">
                         </div>
 
-                        <h3 style="margin-top: 15px; margin-bottom: 0; border-bottom: 2px solid var(--border); padding-bottom: 10px; color: var(--accent);">Metadata (Lore)</h3>
+                        <h3 style="margin-top: 15px; margin-bottom: 0; border-bottom: 2px solid var(--border); padding-bottom: 10px; color: var(--accent);">Metadata (EXIF)</h3>
                         <div>
                             <label style="display:block; font-size: 0.85em; opacity: 0.8; margin-bottom: 6px;">Description / Context:</label>
                             <textarea id="lb-desc" class="lb-input" style="min-height: 140px; resize: vertical; line-height: 1.5;"></textarea>
@@ -85,7 +85,7 @@ const Lightbox = {
 
                         <div style="display: flex; gap: 10px; margin-top: auto; padding-top: 20px;">
                             <button onclick="Lightbox.closeModal()" style="flex: 1; padding: 14px; background: var(--bg-dark); border: 1px solid var(--border); color: var(--text-main); cursor: pointer; border-radius: 6px; font-weight: bold; transition: background 0.2s;">Cancel</button>
-                            <button onclick="Lightbox.saveChanges()" class="lb-save-btn" style="flex: 2;">💾 Apply Changes</button>
+                            <button onclick="Lightbox.saveChanges()" id="lb-save-btn" class="lb-save-btn" style="flex: 2;">💾 Apply EXIF Changes</button>
                         </div>
                     </div>
                 </div>
@@ -111,11 +111,10 @@ const Lightbox = {
         document.addEventListener('keydown', this.handleKeydown);
     },
 
-    loadCurrentData() {
+    async loadCurrentData() {
         const imgUrl = this.images[this.currentIndex];
         const filename = imgUrl.split('/').pop();
         
-        // FIX 1: Guarantee the image is completely zeroed out before loading the new one
         this.resetView();
         
         const img = document.getElementById('lb-img');
@@ -127,27 +126,51 @@ const Lightbox = {
         document.getElementById('lb-filename').value = filename;
         document.getElementById('lb-counter').textContent = `${this.currentIndex + 1} / ${this.images.length}`;
         
-        const data = this.metadata[filename] || { descripcion: "", software: "", creation_date: "" };
-        document.getElementById('lb-date').value = data.creation_date || ""; 
-        document.getElementById('lb-desc').value = data.descripcion || "";
-        document.getElementById('lb-software').value = data.software || "";
-        
-        this.initialState = {
-            filename: filename,
-            date: document.getElementById('lb-date').value,
-            desc: document.getElementById('lb-desc').value,
-            software: document.getElementById('lb-software').value
-        };
+        // --- LIVE EXIF FETCHING ---
+        const dateInput = document.getElementById('lb-date');
+        const descInput = document.getElementById('lb-desc');
+        const softInput = document.getElementById('lb-software');
+        const saveBtn = document.getElementById('lb-save-btn');
+
+        // Disable inputs while reading EXIF
+        [dateInput, descInput, softInput, saveBtn].forEach(el => el.disabled = true);
+        descInput.value = "Reading EXIF metadata from file...";
+        dateInput.value = "";
+        softInput.value = "";
+
+        try {
+            // Ping the new backend route we are about to build
+            const response = await fetch(`/api/read-exif?path=${encodeURIComponent(imgUrl)}`);
+            if (response.ok) {
+                const exifData = await response.json();
+                
+                dateInput.value = exifData.creation_date || ""; 
+                descInput.value = exifData.descripcion || "";
+                softInput.value = exifData.software || "";
+
+                this.initialState = {
+                    filename: filename,
+                    date: dateInput.value,
+                    desc: descInput.value,
+                    software: softInput.value
+                };
+            }
+        } catch (error) {
+            console.error("Failed to read EXIF data:", error);
+            descInput.value = "Error reading metadata.";
+        } finally {
+            // Re-enable inputs
+            [dateInput, descInput, softInput, saveBtn].forEach(el => el.disabled = false);
+        }
     },
 
-    // Completely zeros out all transformations so large images don't inherit zoom states
     resetView() {
         this.currentScale = 1;
         this.panX = 0;
         this.panY = 0;
         const img = document.getElementById('lb-img');
         if (img) {
-            img.style.transition = 'none'; // Instant reset, no flying animations
+            img.style.transition = 'none'; 
             img.style.transform = `translate(0px, 0px) scale(1)`;
         }
     },
@@ -159,7 +182,7 @@ const Lightbox = {
         container.addEventListener('mousedown', (e) => {
             if (e.target.tagName === 'BUTTON') return; 
             this.isDragging = true;
-            img.style.transition = 'none'; // Forces exactly 1:1 mouse tracking when dragging
+            img.style.transition = 'none'; 
             
             this.dragStart = { 
                 x: e.clientX - this.panX, 
@@ -193,14 +216,12 @@ const Lightbox = {
             
             this.currentScale = Math.max(0.1, Math.min(this.currentScale, 15));
             
-            // FIX 2: Calculate zoom coordinates directly to the mouse pointer
             const rect = container.getBoundingClientRect();
             const mouseX = e.clientX - rect.left - (rect.width / 2);
             const mouseY = e.clientY - rect.top - (rect.height / 2);
             
             const ratio = this.currentScale / oldScale;
             
-            // Anchor the pixel under the mouse so it doesn't run away when zooming
             this.panX -= (mouseX - this.panX) * (ratio - 1);
             this.panY -= (mouseY - this.panY) * (ratio - 1);
             
@@ -266,6 +287,10 @@ const Lightbox = {
             if (!confirmed) return;
         }
 
+        const saveBtn = document.getElementById('lb-save-btn');
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Writing EXIF Data...";
+
         const payload = {
             entryId: this.entryId,
             oldImgUrl: imgUrl,
@@ -281,16 +306,20 @@ const Lightbox = {
             });
 
             if (response.ok) {
-                alert("Success: Changes applied securely.");
+                alert("Success: EXIF Metadata permanently written to file.");
                 this.closeModal();
                 window.location.reload(); 
             } else {
                 const err = await response.json();
                 alert("Server Error: " + (err.error || "Unknown error"));
+                saveBtn.disabled = false;
+                saveBtn.textContent = "💾 Apply EXIF Changes";
             }
         } catch (error) {
             console.error("Connection Error:", error);
             alert("Could not connect to the local server.");
+            saveBtn.disabled = false;
+            saveBtn.textContent = "💾 Apply EXIF Changes";
         }
     }
 };

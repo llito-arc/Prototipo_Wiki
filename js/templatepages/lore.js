@@ -10,15 +10,25 @@ const LoreTemplate = {
             </button>
         `;
         
-        // Función rastreadora (Mantenida intacta)
+        // Función rastreadora reparada para leer los nuevos objetos de imagen
         const allImgs = [...(entry.images || []), ...(entry.references || [])];
         if (entry.portrait) allImgs.push(entry.portrait);
         if (entry.banner) allImgs.push(entry.banner);
 
         const getImagePath = (filename) => {
             if (!filename || filename.trim() === '') return null;
-            const found = allImgs.find(path => path.endsWith(filename));
-            return found ? `/${found}` : `/${entry.id}/${filename}`;
+            
+            // THE FIX: We must extract the string path from the object before checking .endsWith()
+            const found = allImgs.find(img => {
+                const pathStr = typeof img === 'string' ? img : img.fullPath;
+                return pathStr.endsWith(filename);
+            });
+            
+            if (found) {
+                const finalPath = typeof found === 'string' ? found : found.fullPath;
+                return `/${finalPath}`;
+            }
+            return `/${entry.id}/${filename}`;
         };
 
         // Procesar las secciones
@@ -66,7 +76,7 @@ const LoreTemplate = {
                         </div>
                     `;
                 } else {
-                    // ADAPTIVO (El texto rodea a la imagen)
+                    // ADAPTIVE: Text wraps around images
                     const isLeft = section.layout === 'split-left';
                     const floatDir = isLeft ? 'left' : 'right';
                     const margin = isLeft ? '0 30px 15px 0' : '0 0 15px 30px';
@@ -99,23 +109,23 @@ const LoreTemplate = {
             });
         }
 
-        // Extras y Notas
+        // Extras and notes
         let extraHTML = '';
         if (entry.data.extra_trivia && entry.data.extra_trivia.length > 0) {
             const triviaItems = entry.data.extra_trivia.map(item => {
-                // NUEVO: Supervisar cada línea de trivia
+                // SUPERVISE TRIVIA ITEMS
                 const supervisedItem = typeof Supervisor !== 'undefined' ? Supervisor.parseText(item) : item;
                 return `<li>${supervisedItem}</li>`;
             }).join('');
             extraHTML += `<div class="lore-extras"><h3>Curiosidades</h3><ul>${triviaItems}</ul></div>`;
         }
         if (entry.data.notes) {
-            // NUEVO: Supervisar las notas de desarrollo
+            // SUPERVISE DEV NOTES
             const supervisedNotes = typeof Supervisor !== 'undefined' ? Supervisor.parseText(entry.data.notes) : entry.data.notes;
             extraHTML += `<div class="lore-extras"><h3>Notas de Desarrollo</h3><p>${supervisedNotes}</p></div>`;
         }
 
-        // 3. INYECTAR HTML Y CSS MODIFICADO
+        // 3. INJECT HTML AND CSS
         container.innerHTML = `
             <style>
                 .lore-container { max-width: 1400px; margin: 0 auto; padding: 0; color: var(--text-main, #d4d4d4); }
@@ -155,7 +165,7 @@ const LoreTemplate = {
             </div>
         `;
         
-        // 2. ACTIVAR EL EVENTO DE EDICIÓN
+        // 2. ACTIVATE EDIT BUTTON 
         const editBtn = document.getElementById('btn-edit-lore');
         if (editBtn) {
             editBtn.addEventListener('mouseover', () => {

@@ -3,10 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { getImagesRecursively, rebuildGlobalDictionary } = require('./helpers');
+const { exiftool } = require('exiftool-vendored');
 
 const router = express.Router();
-
-// Variable maestra para apuntar a la raíz del proyecto (una carpeta hacia atrás)
 const rootDir = path.join(__dirname, '..');
 
 // --- 1. ENDPOINT LIGERO: Solo el índice para la Sidebar ---
@@ -97,60 +96,79 @@ router.get('/database', (req, res) => {
 });
 
 // --- 2. ENDPOINT PESADO: Carga Diferida de un Personaje Específico ---
-router.get('/entry', (req, res) => {
-    const entryId = req.query.id; 
-    
-    if (!entryId) return res.status(400).json({ error: "Falta el ID de la entrada" });
+router.get('/entry', async (req, res) => {
+    try {
+        if (!req.query.id) return res.status(400).json({ error: "Falta el ID de la entrada" });
+        
+        const entryId = decodeURIComponent(req.query.id); 
+        const targetDir = path.join(rootDir, entryId);
+        
+        if (!fs.existsSync(targetDir) || !fs.existsSync(path.join(targetDir, 'data.json'))) {
+            return res.status(404).json({ error: "Entrada no encontrada" });
+        }
 
-    const targetDir = path.join(rootDir, entryId);
-    
-    if (!fs.existsSync(targetDir) || !fs.existsSync(path.join(targetDir, 'data.json'))) {
-        return res.status(404).json({ error: "Entrada no encontrada" });
+        let entry = { id: entryId, data: {}, images: [], portrait: null, banner: null, references: [] };
+
+        try {
+            const rawText = fs.readFileSync(path.join(targetDir, 'data.json'), 'utf-8');
+            entry.data = JSON.parse(rawText);
+        } catch (error) {
+            console.error(`[Server] Error parsing data.json for ${entryId}`);
+        }
+
+        let allImages = [];
+        try {
+            allImages = getImagesRecursively(targetDir) || [];
+        } catch (e) {
+            console.error(`[Server] Error scanning images in ${targetDir}`);
+        }
+        
+        // THE FIX: Ditch ExifTool for page loads. Read the lightning-fast OS Modified Date (mtime) 
+        // which we already synchronized to match your custom timeline dates.
+        const imagesWithExif = allImages.map(img => {
+            let timestamp = 0;
+            try {
+                if (fs.existsSync(img.fullPath)) {
+                    timestamp = fs.statSync(img.fullPath).mtimeMs; 
+                }
+            } catch (e) {
+                timestamp = 0; 
+            }
+            return { ...img, realTimestamp: timestamp || 0 };
+        });
+
+        // Sort Newest to Oldest (Descending)
+        imagesWithExif.sort((a, b) => b.realTimestamp - a.realTimestamp);
+        
+        imagesWithExif.forEach(img => {
+            if (!img.fullPath || !img.fileName) return; 
+
+            const imgRelativeUrl = path.relative(rootDir, img.fullPath).replace(/\\/g, '/');
+            const nameLower = img.fileName.toLowerCase();
+
+            if (nameLower.includes('portrait')) {
+                entry.portrait = imgRelativeUrl;
+            } else if (nameLower.includes('banner')) {   
+                entry.banner = imgRelativeUrl;
+            } else if (nameLower.includes('reference')) {
+                entry.references.push(imgRelativeUrl);
+            } else {
+                entry.images.push({
+                    fullPath: imgRelativeUrl,
+                    realTimestamp: img.realTimestamp
+                });
+            }
+        });
+        
+        entry.references.sort();
+        entry.hasCustomStyle = fs.existsSync(path.join(targetDir, 'style.js'));
+
+        res.json(entry);
+
+    } catch (fatalError) {
+        console.error("[Server] FATAL ERROR in /entry route:", fatalError);
+        res.status(500).json({ error: "Internal server error reading entry data." });
     }
-
-    let entry = { id: entryId, data: {}, images: [], portrait: null, banner: null, references: [] };
-
-    try {
-        const rawText = fs.readFileSync(path.join(targetDir, 'data.json'), 'utf-8');
-        entry.data = JSON.parse(rawText);
-    } catch (error) {}
-
-    entry.galleryMetadata = {};
-    try {
-        const galleryPath = path.join(targetDir, 'gallery.json');
-        if (fs.existsSync(galleryPath)) {
-            const rawGallery = fs.readFileSync(galleryPath, 'utf-8');
-            entry.galleryMetadata = JSON.parse(rawGallery);
-        }
-    } catch (error) {}
-
-    let allImages = getImagesRecursively(targetDir);
-    allImages.sort((a, b) => b.lastModified - a.lastModified);
-    
-    allImages.forEach(img => {
-        const imgRelativeUrl = path.relative(rootDir, img.fullPath).replace(/\\/g, '/');
-        const nameLower = img.fileName.toLowerCase();
-
-        if (nameLower.includes('portrait')) {
-            entry.portrait = imgRelativeUrl;
-        } else if (nameLower.includes('banner')) {   
-            entry.banner = imgRelativeUrl;
-        } else if (nameLower.includes('reference')) {
-            entry.references.push(imgRelativeUrl);
-        } else {
-            entry.images.push(imgRelativeUrl);
-        }
-    });
-    entry.references.sort();
-
-    entry.hasCustomStyle = false;
-    try {
-        if (fs.existsSync(path.join(targetDir, 'style.js'))) {
-            entry.hasCustomStyle = true;
-        }
-    } catch (error) {}
-
-    res.json(entry);
 });
 
 // --- ENDPOINT: Guardar datos editados ---
@@ -158,20 +176,20 @@ router.post('/save-entry', (req, res) => {
     const { id, data } = req.body;
 
     if (!id || !data) {
-        return res.status(400).json({ error: "Faltan datos o el ID de la entrada." });
+        return res.status(400).json({ error: "Missing data or entry ID." });
     }
 
     try {
-        const targetPath = path.join(rootDir, id, 'data.json');
+        const targetPath = path.join(rootDir, decodeURIComponent(id), 'data.json');
         fs.writeFileSync(targetPath, JSON.stringify(data, null, 2), 'utf-8');
-
+        
         rebuildGlobalDictionary(rootDir);
-        console.log(`[Server] 💾 Entrada actualizada con éxito en: ${id}/data.json`);
-        res.json({ success: true, message: "Guardado correctamente" });
+        console.log(`[Server] 💾 Entry saved successfully at ${id}/data.json`);
+        res.json({ success: true, message: "Saved successfully" });
         
     } catch (error) {
-        console.error(`[Server] ❌ Error al intentar guardar ${id}:`, error);
-        res.status(500).json({ error: "Error interno del servidor al guardar el archivo." });
+        console.error(`[Server] ❌ Error at saving ${id}:`, error);
+        res.status(500).json({ error: "Error at saving entry." });
     }
 });
 
@@ -201,7 +219,9 @@ router.post('/create-entry', (req, res) => {
 
     if (!parentDir || !folderName) return res.status(400).json({ error: "Missing data" });
 
-    const newDirPath = path.join(rootDir, parentDir, folderName);
+    const safeParentDir = decodeURIComponent(parentDir);
+    const safeFolderName = decodeURIComponent(folderName).toLowerCase().replace(/[\s\W-]+/g, '_');
+    const newDirPath = path.join(rootDir, safeParentDir, safeFolderName);
 
     if (fs.existsSync(newDirPath)) {
         return res.status(400).json({ error: "A folder with this name already exists." });
@@ -220,15 +240,14 @@ router.post('/create-entry', (req, res) => {
         }
 
         data.id = crypto.randomBytes(4).toString('hex');
-        data.name = folderName.charAt(0).toUpperCase() + folderName.slice(1);
+        data.name = decodeURIComponent(folderName).charAt(0).toUpperCase() + decodeURIComponent(folderName).slice(1);
         data.type = type;
 
         fs.writeFileSync(path.join(newDirPath, 'data.json'), JSON.stringify(data, null, 2), 'utf-8');
         
-        // Reconstruimos el diccionario también al crear uno nuevo
         rebuildGlobalDictionary(rootDir);
 
-        res.json({ success: true, path: `${parentDir}/${folderName}` });
+        res.json({ success: true, path: `${safeParentDir}/${safeFolderName}` });
     } catch (error) {
         console.error("[Server] Error creating entry:", error);
         res.status(500).json({ error: "Internal error creating files" });

@@ -51,6 +51,11 @@ const CharacterEditor = {
                 /* Organized Section Blocks */
                 .editor-section-group { margin-bottom: 40px; background: var(--bg-panel); padding: 25px; border-radius: 8px; border: 1px solid var(--border); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
                 .editor-section-title { color: var(--accent); margin-top: 0; border-bottom: 2px solid var(--border); padding-bottom: 10px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; font-size: 1.4rem; letter-spacing: 0.5px; }
+                
+                /* Custom Range Slider Styling for Opacity */
+                .palette-alpha-picker { -webkit-appearance: none; background: transparent; }
+                .palette-alpha-picker::-webkit-slider-runnable-track { width: 100%; height: 6px; background: var(--border); border-radius: 3px; }
+                .palette-alpha-picker::-webkit-slider-thumb { -webkit-appearance: none; height: 14px; width: 14px; border-radius: 50%; background: var(--accent); margin-top: -4px; cursor: pointer; }
             </style>
             
             <input type="file" id="hidden-file-picker" style="display: none;">
@@ -101,7 +106,7 @@ const CharacterEditor = {
             filePicker.value = ''; 
         });
 
-        // 3. ENTITY PICKER EVENTS (FIXED MEMORY LEAK)
+        // 3. ENTITY PICKER EVENTS 
         container.querySelectorAll('.btn-pick-entity').forEach(btn => {
             btn.addEventListener('click', async (e) => {
                 const targetPath = btn.getAttribute('data-target');
@@ -127,7 +132,7 @@ const CharacterEditor = {
             });
         });
 
-        // 4. DYNAMIC ARRAY EVENTS (ADD / REMOVE)
+        // 4. DYNAMIC ARRAY EVENTS
         container.querySelectorAll('.btn-add-array-item').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const path = e.target.getAttribute('data-path');
@@ -168,7 +173,7 @@ const CharacterEditor = {
             btn.addEventListener('click', (e) => {
                 if(!confirm("Are you sure you want to delete this section?")) return;
                 
-                // FIX: Path targets the array itself, Index targets the item to remove
+                // Path targets the array itself, Index targets the item to remove
                 const path = e.currentTarget.getAttribute('data-path');
                 const index = parseInt(e.currentTarget.getAttribute('data-index'));
                 
@@ -181,11 +186,58 @@ const CharacterEditor = {
                 }
             });
         });
+
+       // 5. LIVE PREVIEW FOR PALETTE (UNIFIED UI UPDATE)
+        const hiddenPaletteData = container.querySelector('#hidden-palette-data');
+        const colorPickers = container.querySelectorAll('.palette-color-picker');
+        const alphaPickers = container.querySelectorAll('.palette-alpha-picker');
+        
+        if (colorPickers.length > 0 && alphaPickers.length > 0) {
+            const updatePalette = (e) => {
+                const index = e.target.getAttribute('data-index');
+                
+                // Update the specific swatch being dragged
+                if (index !== null) {
+                    const cPicker = container.querySelector(`.palette-color-picker[data-index="${index}"]`);
+                    const aPicker = container.querySelector(`.palette-alpha-picker[data-index="${index}"]`);
+                    const previewBox = container.querySelector(`.palette-preview[data-index="${index}"]`);
+                    const alphaLabel = container.querySelector(`.alpha-display[data-index="${index}"]`);
+                    
+                    if (cPicker && aPicker && previewBox) {
+                        const baseHex = cPicker.value;
+                        const alphaValue = parseInt(aPicker.value);
+                        const alphaHex = alphaValue.toString(16).padStart(2, '0');
+                        
+                        // Update visual preview swatch and percentage label instantly
+                        previewBox.style.backgroundColor = baseHex + alphaHex;
+                        if (alphaLabel) alphaLabel.textContent = Math.round((alphaValue / 255) * 100) + '%';
+                    }
+                }
+
+                // Gather all colors to save and push to the live theme
+                const newPalette = [];
+                for (let i = 0; i < 6; i++) {
+                    const c = container.querySelector(`.palette-color-picker[data-index="${i}"]`);
+                    const a = container.querySelector(`.palette-alpha-picker[data-index="${i}"]`);
+                    if (c && a) {
+                        const alphaVal = parseInt(a.value);
+                        const aHex = alphaVal.toString(16).padStart(2, '0');
+                        // Only save the alpha hex if it's less than 100% opaque to keep data clean
+                        newPalette.push(c.value + (alphaVal === 255 ? '' : aHex));
+                    } else {
+                        newPalette.push('#000000');
+                    }
+                }
+                
+                if (hiddenPaletteData) hiddenPaletteData.value = newPalette.join('\n');
+                if (typeof ThemeManager !== 'undefined') ThemeManager.applySimplePalette(newPalette);
+            };
+
+            colorPickers.forEach(picker => picker.addEventListener('input', updatePalette));
+            alphaPickers.forEach(picker => picker.addEventListener('input', updatePalette));
+        }
     },
 
-    /**
-     * Orchestrates the rendering based on predefined, top-to-bottom layout groups.
-     */
     generateCategorizedForm(data) {
         // Explicit layout definition. Keys dictate where properties render.
         const layoutGroups = [
@@ -257,6 +309,69 @@ const CharacterEditor = {
         // Hide structural fields that the user shouldn't edit directly
         if (level === 0 && (key === 'type' || key === 'id')) {
             return `<input type="hidden" data-path="${currentPath}" data-type="string" value="${value}">`;
+        }
+
+        // --- INTERCEPT PALETTE RENDERING (UNIFIED COLOR + OPACITY UI) ---
+        if (key === 'palette') {
+            const valArray = Array.isArray(value) ? value : [];
+            const labels = ['Base Bg', 'Panel Bg', 'Accent', 'Text Main', 'Border', 'Highlight'];
+            const currentPalette = [...valArray];
+            
+            while (currentPalette.length < 6) currentPalette.push('#000000');
+
+            let colorInputsHtml = currentPalette.map((hex, index) => {
+                let safeHex = '#000000';
+                let alphaDecimal = 255;
+                let alphaPercent = 100;
+                let originalHex = hex;
+                
+                if (typeof hex === 'string' && hex.startsWith('#')) {
+                    safeHex = hex.slice(0, 7); 
+                    if (hex.length === 9) { 
+                        alphaDecimal = parseInt(hex.slice(7, 9), 16);
+                        alphaPercent = Math.round((alphaDecimal / 255) * 100);
+                    } else {
+                        originalHex = safeHex + 'ff'; // Force fully opaque for the preview if no alpha is provided
+                    }
+                } else {
+                    originalHex = '#000000ff';
+                }
+
+                return `
+                    <div style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.25); padding: 12px; border-radius: 8px; border: 1px solid var(--border); width: 150px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);">
+                        <label style="font-size: 0.85rem; color: var(--text-main); font-weight: bold; margin: 0; text-align: center;">${labels[index]}</label>
+                        
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <!-- Checkerboard swatch showing the EXACT final transparent color -->
+                            <div style="width: 36px; height: 36px; border-radius: 6px; background: repeating-conic-gradient(rgba(255,255,255,0.1) 0% 25%, transparent 0% 50%) 50% / 10px 10px; position: relative; overflow: hidden; border: 1px solid var(--border); flex-shrink: 0; cursor: pointer;">
+                                <div class="palette-preview" data-index="${index}" style="position: absolute; inset: 0; background-color: ${originalHex}; pointer-events: none;"></div>
+                                <!-- Invisible native color picker layered over the swatch -->
+                                <input type="color" class="palette-color-picker" data-index="${index}" value="${safeHex}" style="position: absolute; inset: -10px; width: 60px; height: 60px; opacity: 0; cursor: pointer;">
+                            </div>
+                            
+                            <!-- Integrated Opacity Slider -->
+                            <div style="display: flex; flex-direction: column; gap: 5px; width: 100%;">
+                                <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--text-main); opacity: 0.8; font-weight: bold;">
+                                    <span>Alpha</span>
+                                    <span class="alpha-display" data-index="${index}">${alphaPercent}%</span>
+                                </div>
+                                <input type="range" class="palette-alpha-picker" data-index="${index}" min="0" max="255" value="${alphaDecimal}" style="width: 100%; height: 4px; cursor: pointer; padding: 0; margin: 0; background: rgba(255,255,255,0.2); border-radius: 2px; -webkit-appearance: none; outline: none;">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            html += `
+                <div class="editor-field" style="grid-column: 1 / -1; background: rgba(0,0,0,0.15); padding: 20px; border-radius: 8px; border-left: 3px solid var(--accent); margin-bottom: 15px;">
+                    <label style="display: block; font-weight: bold; margin-bottom: 15px; color: var(--accent); font-size: 1.1rem;">🎨 ${formattedKey} <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-main); opacity: 0.7;">(Live Transparent Preview)</span></label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 15px;">
+                        ${colorInputsHtml}
+                    </div>
+                    <textarea data-path="${currentPath}" data-type="array" id="hidden-palette-data" style="display:none;">${currentPalette.join('\n')}</textarea>
+                </div>
+            `;
+            return html; 
         }
 
         if (Array.isArray(value)) {
@@ -346,7 +461,7 @@ const CharacterEditor = {
     },
 
     updateDataFromDOM(dataObj) {
-        const inputs = document.querySelectorAll('#form-container input:not([type="file"]), #form-container textarea');
+        const inputs = document.querySelectorAll('#form-container input:not([type="file"]):not([type="color"]):not([type="range"]), #form-container textarea');
         inputs.forEach(input => {
             const path = input.getAttribute('data-path');
             if (!path) return;

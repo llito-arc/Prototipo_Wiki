@@ -2,6 +2,15 @@
   "id": "182b9fbb",
   "type": "character",
   "name": "Sunlion",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "",
+      "label": "",
+      "context": ""
+    }
+  ],
   "title": "Starchild",
   "profile": {
     "status": "alive",
@@ -48,5 +57,14 @@
   },
   "extra_trivia": [],
   "notes": "",
-  "developer_comments": ""
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#326efb",
+    "#ecbc36",
+    "#ffffff",
+    "#fffce5",
+    "#b86200",
+    "#ffffff"
+  ]
 }
