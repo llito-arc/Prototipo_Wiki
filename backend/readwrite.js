@@ -254,4 +254,51 @@ router.post('/create-entry', (req, res) => {
     }
 });
 
+// --- ENDPOINT: Batch Relationship Forge ---
+// --- ENDPOINT: Batch Relationship Forge ---
+router.post('/batch-relationships', (req, res) => {
+    const { updates, overwrite } = req.body;
+    
+    if (!updates || typeof updates !== 'object') {
+        return res.status(400).json({ error: "Invalid payload provided." });
+    }
+
+    try {
+        for (const [entryId, newRelations] of Object.entries(updates)) {
+            const targetPath = path.join(rootDir, decodeURIComponent(entryId), 'data.json');
+            
+            if (fs.existsSync(targetPath)) {
+                const data = JSON.parse(fs.readFileSync(targetPath, 'utf-8'));
+                if (!data.relationships) data.relationships = [];
+
+                newRelations.forEach(newRel => {
+                    const existingIndex = data.relationships.findIndex(r => r.target_id === newRel.target_id);
+                    
+                    if (newRel._delete) {
+                        // REMOVE THE RELATIONSHIP
+                        if (existingIndex >= 0) data.relationships.splice(existingIndex, 1);
+                    } else if (existingIndex >= 0) {
+                        // UPDATE EXISTING
+                        if (overwrite) {
+                            data.relationships[existingIndex] = { ...data.relationships[existingIndex], ...newRel };
+                        }
+                    } else {
+                        // ADD NEW
+                        data.relationships.push(newRel);
+                    }
+                });
+
+                fs.writeFileSync(targetPath, JSON.stringify(data, null, 2), 'utf-8');
+            }
+        }
+        
+        rebuildGlobalDictionary(rootDir);
+        console.log(`[Server] 🤝 Batch relationships forged successfully.`);
+        res.json({ success: true });
+    } catch (error) {
+        console.error("[Server] Error forging relationships:", error);
+        res.status(500).json({ error: "Failed to forge relationships." });
+    }
+});
+
 module.exports = router;

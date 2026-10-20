@@ -28,7 +28,7 @@ const DataGrid = {
                     .data-list li { padding: 6px 0; border: none; list-style-type: square; }
                     .data-list li:hover { background: transparent; border: none; }
                     
-                    /* New Styles for Object Arrays (like Relationships) */
+                    /* Object Arrays (Relationships) */
                     .data-card-container { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
                     .data-card { background: rgba(0, 0, 0, 0.07); padding: 15px; border-radius: 6px; border-left: 3px solid var(--accent); }
                     .data-card-header { font-weight: bold; color: var(--accent); margin-bottom: 5px; font-size: 1.1rem; display: flex; align-items: baseline; gap: 8px; }
@@ -50,13 +50,26 @@ const DataGrid = {
             if (Array.isArray(value)) {
                 // Handle Arrays of Objects (like the new 'relationships' structure)
                 if (typeof value[0] === 'object') {
+                    // THE FIX: Pre-filter the array to remove completely empty objects
+                    const validItems = value.filter(item => {
+                        if (key.toLowerCase() === 'relationships') {
+                            // Only keep the item if at least ONE of its fields has actual text
+                            return (item.target_id && item.target_id.trim() !== '') || 
+                                   (item.label && item.label.trim() !== '') || 
+                                   (item.context && item.context.trim() !== '');
+                        }
+                        // For other arrays, check if any value in the object is filled
+                        return Object.values(item).some(v => v !== "" && v !== null && v !== undefined);
+                    });
+
+                    // If all objects inside were completely empty, skip rendering the group title entirely
+                    if (validItems.length === 0) continue;
+
                     html += `<div class="data-group-title">${formattedKey}</div>`;
                     html += `<div class="data-card-container">`;
                     
-                    value.forEach(item => {
+                    validItems.forEach(item => {
                         if (key.toLowerCase() === 'relationships') {
-                            
-                            // 1. Extract the plain name from the target path
                             const rawName = item.target_id ? item.target_id.split('/').pop().replace(/[-_]/g, ' ') : 'Unknown';
                             let cleanName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
                             

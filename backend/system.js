@@ -64,7 +64,7 @@ router.post('/open-folder', (req, res) => {
     });
 });
 
-// --- SUPERVISOR: Build Global Dictionary Manualmente ---
+// --- SUPERVISOR: Build Global Dictionary manually ---
 router.get('/build-dictionary', (req, res) => {
     try {
         const dict = rebuildGlobalDictionary(rootDir);
@@ -74,7 +74,7 @@ router.get('/build-dictionary', (req, res) => {
     }
 });
 
-// --- SUPERVISOR: Fetch Global Dictionary para el Frontend ---
+// --- SUPERVISOR: Fetch Global Dictionary for Frontend ---
 router.get('/dictionary', (req, res) => {
     const dictPath = path.join(rootDir, 'resources', 'global-index.json');
     if (fs.existsSync(dictPath)) {

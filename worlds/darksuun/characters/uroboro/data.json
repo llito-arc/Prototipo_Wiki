@@ -3,14 +3,7 @@
   "type": "character",
   "name": "Uroboro",
   "aliases": [],
-  "relationships": [
-    {
-      "target_id": "",
-      "category": "",
-      "label": "",
-      "context": ""
-    }
-  ],
+  "relationships": [],
   "title": "",
   "profile": {
     "status": "Alive",
@@ -64,6 +57,7 @@
     "#0a243357",
     "#166481",
     "#187893",
-    "#187A8C"
+    "#187A8C",
+    "#ffffff"
   ]
 }

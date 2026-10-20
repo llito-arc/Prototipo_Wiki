@@ -3,7 +3,44 @@
   "type": "",
   "name": "Adair Inoue",
   "aliases": [],
-  "relationships": [],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/rufus",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/nathan",
+      "category": "best",
+      "label": "Learner",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rotes",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/sara",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/warbis",
+      "category": "neutral",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rebecca",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    }
+  ],
   "title": "",
   "profile": {
     "status": "",

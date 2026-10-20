@@ -15,8 +15,12 @@ const staticRoutes = {
     'home': (container) => {
         if (typeof HomeTemplate !== 'undefined') HomeTemplate.render(container);
     },
-    'database': (container) => {
-        if (typeof DatabaseTemplate !== 'undefined') DatabaseTemplate.render(container);
+    'database': (container, query) => {
+        let filter = '';
+        if (query && query.startsWith('filter=')) {
+            filter = decodeURIComponent(query.split('=')[1]);
+        }
+        if (typeof DatabaseTemplate !== 'undefined') DatabaseTemplate.render(container, { defaultFilter: filter });
     }
 };
 
@@ -63,7 +67,9 @@ function setVisibleContainer(activeViewId) {
 
 async function handleRoute() {
     const rawHash = window.location.hash.substring(1);
-    const hash = (!rawHash || rawHash === '') ? 'home' : rawHash;
+    // Split the hash to separate the page name from the filter query
+    const [hashPath, queryString] = rawHash.split('?');
+    const hash = (!hashPath || hashPath === '') ? 'home' : hashPath;
 
     // --- CASE A: STATIC ROUTES (Home, Database) ---
     if (staticRoutes[hash]) {
@@ -71,9 +77,10 @@ async function handleRoute() {
         
         setVisibleContainer('welcome');
         const viewContainer = document.getElementById('welcome');
-        viewContainer.innerHTML = ''; // Safety cleanup
+        viewContainer.innerHTML = ''; 
         
-        staticRoutes[hash](viewContainer);
+        // Pass the query string into the static route
+        staticRoutes[hash](viewContainer, queryString);
         return;
     }
 

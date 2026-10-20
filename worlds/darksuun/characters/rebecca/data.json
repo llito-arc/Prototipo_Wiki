@@ -4,14 +4,25 @@
   "name": "Rebecca Hohenzollen Balhaven",
   "aliases": [
     "The Queen",
-    "Becky",
-    "marselo"
+    "Becky"
   ],
   "relationships": [
     {
       "target_id": "worlds/darksuun/characters/rufus",
-      "category": "friend",
-      "label": "husband",
+      "category": "best",
+      "label": "married",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/nathan",
+      "category": "good",
+      "label": "friend",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/adair",
+      "category": "good",
+      "label": "known",
       "context": ""
     }
   ],

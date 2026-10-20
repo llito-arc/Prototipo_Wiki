@@ -8,14 +8,44 @@
   "relationships": [
     {
       "target_id": "worlds/darksuun/characters/rotes",
-      "category": "friend",
+      "category": "good",
       "label": "friend",
       "context": ""
     },
     {
       "target_id": "worlds/darksuun/characters/sara",
-      "category": "friend",
+      "category": "good",
       "label": "friend",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/warbis",
+      "label": "friend",
+      "context": "",
+      "category": "good"
+    },
+    {
+      "target_id": "worlds/darksuun/characters/adair",
+      "category": "best",
+      "label": "master",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rufus",
+      "category": "best",
+      "label": "friend",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rebecca",
+      "category": "good",
+      "label": "friend",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/ganymede",
+      "category": "good",
+      "label": "Student",
       "context": ""
     }
   ],

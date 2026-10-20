@@ -1,95 +1,248 @@
 /**
  * DATABASE TEMPLATE MODULE
- * Muestra una cuadrícula con todos los personajes y permite filtrarlos.
+ * Displays a grid with complex, multi-select filter logic (tag chips) and multi-term search.
  */
 const DatabaseTemplate = {
     allEntries: [],
+    availableTypes: new Set(),
+    availableWorlds: new Set(),
+    
+    // Active Filter State (Supports multiple selections)
+    activeTypes: new Set(),
+    activeWorlds: new Set(),
+    searchText: '',
+    
     container: null,
     onSelectCallback: null,
-    useGlobalTheme: false, // NATIVELY TRACK THEME CONTEXT
+    useGlobalTheme: false,
 
     async render(containerElement, options = {}) {
         this.container = containerElement;
         this.onSelectCallback = options.onSelect || null;
-        this.useGlobalTheme = options.useGlobalTheme || false; // CAPTURE THE FLAG
-        this.container.innerHTML = `<h2 style="color: var(--text-main); text-align: center; margin-top: 50px;">Loading records...</h2>`;
+        this.useGlobalTheme = options.useGlobalTheme || false; 
+        
+        // 1. Reset State
+        this.activeTypes.clear();
+        this.activeWorlds.clear();
+        this.searchText = '';
+        this.availableTypes.clear();
+        this.availableWorlds.clear();
+
+        // 2. Map Dashboard Shortcuts to the Multi-Select Sets
+        const df = (options.defaultFilter || '').toLowerCase();
+        if (df === 'characters') {
+            this.activeTypes.add('character');
+        } else if (df === 'darksuun') {
+            this.activeWorlds.add('darksuun');
+        } else if (df === 'locations') {
+            // FIX: This now correctly selects BOTH types natively!
+            this.activeTypes.add('location');
+            this.activeTypes.add('lore');
+        } else if (df) {
+            this.searchText = df; 
+        }
+
+        this.container.innerHTML = `<h2 style="color: var(--text-main); text-align: center; margin-top: 50px;">Scanning Database...</h2>`;
 
         try {
             const response = await fetch('/api/database');
             this.allEntries = await response.json();
             this.allEntries.sort((a, b) => a.id.localeCompare(b.id));
-            this.renderUI(''); 
+            
+            // 3. Auto-harvest unique Types and Worlds
+            this.allEntries.forEach(entry => {
+                if (entry.raw && entry.raw.type) {
+                    this.availableTypes.add(entry.raw.type.toLowerCase().trim());
+                }
+                const parts = entry.id.split('/');
+                if (parts[0] === 'worlds' && parts[1]) {
+                    this.availableWorlds.add(parts[1].toLowerCase().trim());
+                }
+            });
+
+            this.renderUI(); 
+            this.renderGrid();
         } catch (error) {
             console.error(error);
-            this.container.innerHTML = `<h2 style="color: #d32f2f; text-align: center;">Error de conexión con la base de datos.</h2>`;
+            this.container.innerHTML = `<h2 style="color: #d32f2f; text-align: center;">Error connecting to the database.</h2>`;
         }
     },
 
-    renderUI(filterText) {
-        const lowerFilter = filterText.toLowerCase();
-        const filtered = this.allEntries.filter(entry =>
-            entry.name.toLowerCase().includes(lowerFilter) ||
-            entry.baseName.toLowerCase().includes(lowerFilter) ||
-            entry.id.toLowerCase().includes(lowerFilter)
-        );
+    updateFilter(category, value) {
+        if (category === 'text') {
+            this.searchText = value;
+            this.renderGrid(); // Redraw grid instantly without losing input focus
+        } else {
+            const targetSet = category === 'type' ? this.activeTypes : this.activeWorlds;
+            if (value === 'all') {
+                targetSet.clear();
+            } else {
+                if (targetSet.has(value)) targetSet.delete(value);
+                else targetSet.add(value);
+            }
+            this.renderUI(); // Redraw the chips so they light up/turn off
+            this.renderGrid();
+        }
+    },
 
-        const tilesHTML = filtered.map(char => {
-            const identifier = char.id; 
-            const clickAction = this.onSelectCallback 
-                ? `DatabaseTemplate.onSelectCallback('${identifier}')` 
-                : `window.location.hash='${char.id}'`;
+    capitalize(str) {
+        if (!str) return 'Unknown';
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    },
 
-            return `
-            <div class="db-tile" onclick="${clickAction}">
-                <div class="db-img-box">
-                    ${char.portrait 
-                        ? `<img src="${char.portrait}" alt="${char.name}">` 
-                        : `<div class="db-placeholder">?</div>`
-                    }
-                </div>
-                <div class="db-name" style="color: ${char.color || 'var(--text-main, #d4d4d4)'}">${char.name}</div>
-            </div>
-            `;
-        }).join('');
-
-        // CONDITIONALLY APPLY THE THEME CLASS
+    renderUI() {
         const themeClass = this.useGlobalTheme ? '' : 'theme-target';
+        
+        // Generate World Chips
+        const worldChips = Array.from(this.availableWorlds).sort().map(w => 
+            `<button class="db-chip ${this.activeWorlds.has(w) ? 'active' : ''}" onclick="DatabaseTemplate.updateFilter('world', '${w}')">${this.capitalize(w)}</button>`
+        ).join('');
+
+        // Generate Type Chips
+        const typeChips = Array.from(this.availableTypes).sort().map(t => 
+            `<button class="db-chip ${this.activeTypes.has(t) ? 'active' : ''}" onclick="DatabaseTemplate.updateFilter('type', '${t}')">${this.capitalize(t)}</button>`
+        ).join('');
 
         this.container.innerHTML = `
             <style>
                 .db-container { padding: 20px; max-width: 1400px; margin: 0 auto; }
-                .db-header { display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; align-items: center; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
-                .db-search { padding: 12px 20px; border-radius: 30px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); width: 100%; max-width: 400px; font-size: 1.1rem; outline: none; transition: border-color 0.2s; }
-                .db-search:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(255,255,255,0.05); }
-                .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 30px 20px; }
+                .db-header { margin-bottom: 30px; }
+                .db-title { margin: 0 0 20px 0; border: none; padding: 0; }
+                
+                /* Advanced Search Bar */
+                .db-search { width: 100%; padding: 14px 20px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-dark); color: var(--text-main); font-size: 1.1rem; outline: none; transition: all 0.2s; box-shadow: inset 0 2px 5px rgba(0,0,0,0.2); margin-bottom: 25px; font-family: inherit; }
+                .db-search:focus { border-color: var(--accent); box-shadow: inset 0 2px 5px rgba(0,0,0,0.2), 0 0 10px rgba(255,255,255,0.05); }
+                
+                /* Multi-Select Filter Banks */
+                .db-filter-row { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px; }
+                .db-filter-label { font-weight: bold; color: var(--text-main); min-width: 80px; padding-top: 6px; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; opacity: 0.7; }
+                .db-chip-group { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+                
+                .db-chip { background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: var(--text-main); padding: 6px 14px; border-radius: 20px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+                .db-chip:hover { background: rgba(255,255,255,0.1); }
+                .db-chip.active { background: var(--accent); color: var(--bg-panel); border-color: var(--accent); font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.4); }
+                
+                /* Grid Layout */
+                .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 30px 20px; margin-top: 40px; border-top: 1px solid var(--border); padding-top: 30px; }
+                
+                /* Tiles */
                 .db-tile { cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: transform 0.2s; }
                 .db-tile:hover { transform: translateY(-5px); }
-                .db-img-box { width: 100%; aspect-ratio: 1/1; overflow: hidden; background: #111; display: flex; justify-content: center; align-items: center; border: 2px solid transparent; transition: border-color 0.2s; }
+                .db-img-box { width: 100%; aspect-ratio: 1/1; overflow: hidden; background: #111; display: flex; justify-content: center; align-items: center; border: 2px solid transparent; transition: border-color 0.2s; border-radius: 4px; }
                 .db-tile:hover .db-img-box { border-color: var(--accent, #569cd6); box-shadow: 0 8px 20px rgba(0,0,0,0.5); }
                 .db-img-box img { width: 100%; height: 100%; object-fit: cover; }
                 .db-placeholder { font-size: 4rem; color: #333; font-weight: bold; }
                 .db-name { margin-top: 15px; font-weight: 800; font-size: 1.1rem; text-align: center; letter-spacing: 0.5px; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); transition: filter 0.2s; }
                 .db-tile:hover .db-name { filter: brightness(1.2); }
+                
+                /* Tag Chips on Tiles */
+                .db-meta { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+                .db-tag { font-size: 0.7rem; padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 10px; color: #aaa; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid rgba(255,255,255,0.1); }
             </style>
             
             <div class="db-container ${themeClass}">
                 <div class="db-header">
-                    <h1 style="border: none; margin: 0; padding: 0;">Entity Registry</h1>
-                    <input type="text" id="db-search-input" class="db-search" placeholder="🔍 Search Name or ID..." value="${filterText}" onkeyup="DatabaseTemplate.renderUI(this.value)">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h1 class="db-title" style="margin: 0;">Entity Registry</h1>
+                        <button onclick="RelationWeb.open()" style="background: var(--bg-dark); border: 1px solid var(--accent); color: var(--accent); padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">🕸️ View Network Web</button>
+                    </div>
+                    <input type="text" id="db-search-input" class="db-search" placeholder="🔍 Search multi-terms (e.g. 'darksuun rufus' or 'character')..." value="${this.searchText}" oninput="DatabaseTemplate.updateFilter('text', this.value)">
+                    
+                    <div class="db-filter-row">
+                        <span class="db-filter-label">Worlds</span>
+                        <div class="db-chip-group">
+                            <button class="db-chip ${this.activeWorlds.size === 0 ? 'active' : ''}" onclick="DatabaseTemplate.updateFilter('world', 'all')">Everything</button>
+                            ${worldChips}
+                        </div>
+                    </div>
+
+                    <div class="db-filter-row">
+                        <span class="db-filter-label">Types</span>
+                        <div class="db-chip-group">
+                            <button class="db-chip ${this.activeTypes.size === 0 ? 'active' : ''}" onclick="DatabaseTemplate.updateFilter('type', 'all')">Everything</button>
+                            ${typeChips}
+                        </div>
+                    </div>
                 </div>
                 
-                <div class="db-grid">
-                    ${tilesHTML.length > 0 ? tilesHTML : '<h3 style="color: #666; width: 100%; text-align: center;">No matches found in the files.</h3>'}
+                <div id="db-live-grid" class="db-grid">
+                    <!-- The JS dynamically populates this based on filters -->
                 </div>
             </div>
         `;
 
+        // Restore focus to the search bar so typing isn't interrupted
         const searchInput = document.getElementById('db-search-input');
-        if (searchInput && filterText !== '') {
+        if (searchInput && this.searchText !== '') {
             searchInput.focus();
             const val = searchInput.value;
             searchInput.value = '';
             searchInput.value = val;
         }
+    },
+
+    renderGrid() {
+        const gridEl = document.getElementById('db-live-grid');
+        if (!gridEl) return;
+
+        // Split the search text into multiple keywords so 'darksuun rufus' works
+        const searchTerms = this.searchText.toLowerCase().split(/\s+/).filter(t => t.length > 0);
+
+        const filtered = this.allEntries.filter(char => {
+            const charType = (char.raw && char.raw.type) ? char.raw.type.toLowerCase() : '';
+            const parts = char.id.split('/');
+            const charWorld = (parts[0] === 'worlds' && parts[1]) ? parts[1].toLowerCase() : '';
+
+            // 1. Multi-Term Search Match
+            const textMatch = searchTerms.every(term => 
+                char.name.toLowerCase().includes(term) || 
+                char.baseName.toLowerCase().includes(term) || 
+                char.id.toLowerCase().includes(term) ||
+                charType.includes(term) ||
+                charWorld.includes(term)
+            );
+            
+            // 2. Multi-Select Type Match
+            // If the Set is empty, it means "Everything" is selected
+            const typeMatch = this.activeTypes.size === 0 || this.activeTypes.has(charType);
+            
+            // 3. Multi-Select World Match
+            const worldMatch = this.activeWorlds.size === 0 || this.activeWorlds.has(charWorld);
+
+            return textMatch && typeMatch && worldMatch;
+        });
+
+        if (filtered.length === 0) {
+            gridEl.innerHTML = `<h3 style="color: #666; grid-column: 1 / -1; text-align: center; margin-top: 40px;">No entries match your current filters.</h3>`;
+            return;
+        }
+
+        const tilesHTML = filtered.map(char => {
+            const clickAction = this.onSelectCallback 
+                ? `DatabaseTemplate.onSelectCallback('${char.id}')` 
+                : `window.location.hash='${char.id}'`;
+
+            const charType = (char.raw && char.raw.type) ? this.capitalize(char.raw.type) : 'Unknown';
+            const parts = char.id.split('/');
+            const charWorld = (parts[0] === 'worlds' && parts[1]) ? this.capitalize(parts[1]) : 'Unknown';
+
+            return `
+            <div class="db-tile" onclick="${clickAction}">
+                <div class="db-img-box">
+                    ${char.portrait 
+                        ? `<img src="${char.portrait}" alt="${char.name}" loading="lazy">` 
+                        : `<div class="db-placeholder">?</div>`
+                    }
+                </div>
+                <div class="db-name" style="color: ${char.color || 'var(--text-main, #d4d4d4)'}">${char.name}</div>
+                <div class="db-meta">
+                    <span class="db-tag">${charWorld}</span>
+                    <span class="db-tag">${charType}</span>
+                </div>
+            </div>
+            `;
+        }).join('');
+
+        gridEl.innerHTML = tilesHTML;
     }
 };

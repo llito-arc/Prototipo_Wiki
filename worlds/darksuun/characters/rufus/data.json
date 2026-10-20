@@ -6,8 +6,38 @@
   "relationships": [
     {
       "target_id": "worlds/darksuun/characters/nathan",
-      "category": "friend",
-      "label": "best friend",
+      "category": "best",
+      "label": "friend",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rebecca",
+      "category": "best",
+      "label": "married",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/adair",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rotes",
+      "category": "good",
+      "label": "friend-of-nathan",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/sara",
+      "category": "good",
+      "label": "friend-of-nathan",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/warbis",
+      "category": "good",
+      "label": "friend-of-nathan",
       "context": ""
     }
   ],

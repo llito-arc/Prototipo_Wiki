@@ -2,6 +2,39 @@
   "id": "278a4cf5",
   "type": "character",
   "name": "ganymede",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/nathan",
+      "category": "good",
+      "label": "Master",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rotes",
+      "category": "good",
+      "label": "Master",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/sara",
+      "category": "neutral",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/warbis",
+      "category": "neutral",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/leonelias",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    }
+  ],
   "title": "the ancient",
   "profile": {
     "status": "alive",
@@ -50,5 +83,12 @@
   "notes": "",
   "developer_comments": "",
   "global_style": "",
-  "palette": []
+  "palette": [
+    "#111111",
+    "#1e1e1e",
+    "#569cd6",
+    "#d4d4d4",
+    "#333333",
+    "#ffffff"
+  ]
 }

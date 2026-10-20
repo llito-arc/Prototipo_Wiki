@@ -5,9 +5,9 @@
   "aliases": [],
   "relationships": [
     {
-      "target_id": "",
-      "category": "",
-      "label": "",
+      "target_id": "worlds/wordy/characters/glom",
+      "category": "good",
+      "label": "friend",
       "context": ""
     }
   ],

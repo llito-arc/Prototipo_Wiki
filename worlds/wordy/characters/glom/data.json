@@ -9,6 +9,12 @@
       "category": "",
       "label": "",
       "context": ""
+    },
+    {
+      "target_id": "worlds/wordy/characters/sunlion",
+      "category": "good",
+      "label": "friend",
+      "context": ""
     }
   ],
   "title": "",

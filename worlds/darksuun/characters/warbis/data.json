@@ -2,6 +2,45 @@
   "id": "f39a1b70",
   "type": "character",
   "name": "W.A.R.B.I.S.",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/nathan",
+      "label": "best friend",
+      "context": "",
+      "category": "best"
+    },
+    {
+      "target_id": "worlds/darksuun/characters/sara",
+      "label": "friend",
+      "context": "",
+      "category": "good"
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rotes",
+      "label": "friend",
+      "context": "",
+      "category": "good"
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rufus",
+      "category": "good",
+      "label": "friend-of-nathan",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/adair",
+      "category": "neutral",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/ganymede",
+      "category": "neutral",
+      "label": "known",
+      "context": ""
+    }
+  ],
   "title": "",
   "profile": {
     "status": "",
@@ -48,7 +87,14 @@
   },
   "extra_trivia": [],
   "notes": "",
-  "developer_comments": null,
+  "developer_comments": "",
   "global_style": "",
-  "palette": []
+  "palette": [
+    "#111111",
+    "#1e1e1e",
+    "#569cd6",
+    "#d4d4d4",
+    "#333333",
+    "#ffffff"
+  ]
 }

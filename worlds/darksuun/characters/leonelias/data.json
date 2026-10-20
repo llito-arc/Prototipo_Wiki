@@ -57,5 +57,13 @@
     "#D8B76A",
     "#FFE7A8",
     "#FFF3CB"
+  ],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/ganymede",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    }
   ]
 }

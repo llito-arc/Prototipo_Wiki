@@ -14,6 +14,16 @@
     "name": "Ceres",
     "path": "worlds/darksuun/characters/ceres"
   },
+  "daniel": {
+    "id": "bee79f9e",
+    "name": "Daniel axzashasta",
+    "path": "worlds/darksuun/characters/daniel"
+  },
+  "daniel axzashasta": {
+    "id": "bee79f9e",
+    "name": "Daniel axzashasta",
+    "path": "worlds/darksuun/characters/daniel"
+  },
   "fernir": {
     "id": "3c3e89e1",
     "name": "Fernir",
@@ -65,11 +75,6 @@
     "path": "worlds/darksuun/characters/rebecca"
   },
   "becky": {
-    "id": "afa3b03e",
-    "name": "Rebecca Hohenzollen Balhaven",
-    "path": "worlds/darksuun/characters/rebecca"
-  },
-  "marselo": {
     "id": "afa3b03e",
     "name": "Rebecca Hohenzollen Balhaven",
     "path": "worlds/darksuun/characters/rebecca"

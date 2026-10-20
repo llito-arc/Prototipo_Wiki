@@ -1,0 +1,70 @@
+{
+  "id": "bee79f9e",
+  "type": "character",
+  "name": "Daniel axzashasta",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "",
+      "label": "",
+      "context": ""
+    }
+  ],
+  "title": "",
+  "profile": {
+    "status": "",
+    "age": "",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "",
+    "species": "",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "",
+    "weight": "",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "7",
+    "agility": "8",
+    "constitution": "7",
+    "dexterity": "8",
+    "intellect": "5",
+    "perception": "6",
+    "sanity": "5",
+    "charisma": "3",
+    "magic": "8"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#171717",
+    "#1e1e1e",
+    "#c90d0d",
+    "#ff0000",
+    "#333333",
+    "#ffffff"
+  ]
+}

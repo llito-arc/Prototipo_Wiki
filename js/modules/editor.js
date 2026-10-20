@@ -313,11 +313,18 @@ const CharacterEditor = {
 
         // --- INTERCEPT PALETTE RENDERING (UNIFIED COLOR + OPACITY UI) ---
         if (key === 'palette') {
-            const valArray = Array.isArray(value) ? value : [];
+            // THE FIX: Define a safe default Darksuun palette
+            const defaultPalette = ['#111111', '#1e1e1e', '#569cd6', '#d4d4d4', '#333333', '#ffffff'];
+            
+            // If the array is missing or empty, use the defaults instead of black
+            const valArray = (Array.isArray(value) && value.length > 0) ? value : defaultPalette;
             const labels = ['Base Bg', 'Panel Bg', 'Accent', 'Text Main', 'Border', 'Highlight'];
             const currentPalette = [...valArray];
             
-            while (currentPalette.length < 6) currentPalette.push('#000000');
+            while (currentPalette.length < 6) {
+                // Fill missing colors with the default palette equivalents, not pure black
+                currentPalette.push(defaultPalette[currentPalette.length] || '#000000');
+            }
 
             let colorInputsHtml = currentPalette.map((hex, index) => {
                 let safeHex = '#000000';

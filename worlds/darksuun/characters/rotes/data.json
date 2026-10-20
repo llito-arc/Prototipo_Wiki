@@ -2,6 +2,45 @@
   "id": "6805b761",
   "type": "character",
   "name": "Rotes Mandallion Katakokino",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "worlds/darksuun/characters/nathan",
+      "label": "friend",
+      "context": "",
+      "category": "good"
+    },
+    {
+      "target_id": "worlds/darksuun/characters/sara",
+      "label": "childhood friend",
+      "context": "",
+      "category": "good"
+    },
+    {
+      "target_id": "worlds/darksuun/characters/warbis",
+      "label": "friend",
+      "context": "",
+      "category": "good"
+    },
+    {
+      "target_id": "worlds/darksuun/characters/rufus",
+      "category": "good",
+      "label": "friend-of-nathan",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/adair",
+      "category": "good",
+      "label": "known",
+      "context": ""
+    },
+    {
+      "target_id": "worlds/darksuun/characters/ganymede",
+      "category": "good",
+      "label": "student",
+      "context": ""
+    }
+  ],
   "title": "",
   "profile": {
     "status": "",
