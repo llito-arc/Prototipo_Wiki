@@ -1,14 +1,12 @@
 /**
  * SIDEBAR MODULE
- * Handles the generation of the navigation list, grouping by nested folders.
- * Includes resizable and collapsible UI functionality.
+ * Flexbox layout: Sticky tool cards at the top, scrollable folder tree at the bottom.
  */
 const Sidebar = {
     isInitialized: false,
-    width: 280, // Default starting width
+    width: 280, // Default width
 
     render(entries) {
-        // Run UI setup once
         if (!this.isInitialized) {
             this.initUI();
             this.isInitialized = true;
@@ -17,32 +15,14 @@ const Sidebar = {
         const list = document.getElementById('fileList');
         if (!list) return;
         list.innerHTML = ''; 
-        
-        // 1. Permanent Home Button
-        const homeLi = document.createElement('li');
-        homeLi.innerHTML = `<strong>🏠 Home</strong>`;
-        homeLi.style.cursor = 'pointer';
-        homeLi.style.padding = '8px 10px';
-        homeLi.style.borderRadius = '6px';
-        homeLi.style.transition = 'background 0.2s';
-        homeLi.onmouseover = () => homeLi.style.background = 'rgba(255,255,255,0.1)';
-        homeLi.onmouseout = () => homeLi.style.background = 'transparent';
-        homeLi.onclick = () => window.location.hash = 'home';
-        list.appendChild(homeLi);
 
-        const separator = document.createElement('div');
-        separator.style.borderBottom = '1px solid var(--border, #444)';
-        separator.style.margin = '10px 0';
-        list.appendChild(separator);
-
-        // 2. Folders to ignore
+        // --- FOLDER TREE GENERATION ---
         const ignoredFolders = ['resources', 'config', 'utilidades'];
-
-        // 3. Create a Tree structure in memory
         const tree = { folders: {}, items: [] };
 
         entries.forEach(entry => {
-            const parts = entry.id.split('/'); 
+            const pathStr = entry.path || entry.folderPath || entry.id;
+            const parts = pathStr.split('/'); 
             const folderPath = parts.slice(0, -1);
             
             if (folderPath.length === 0) folderPath.push('general');
@@ -59,67 +39,104 @@ const Sidebar = {
             currentNode.items.push(entry);
         });
 
-        // 4. Recursive function to render the HTML tree
         function renderNode(node, container) {
-            // A) Sort folders alphabetically before rendering
             const sortedFolders = Object.keys(node.folders).sort((a, b) => a.localeCompare(b));
             
             sortedFolders.forEach(folderName => {
                 const subNode = node.folders[folderName];
-                const folderTitle = folderName.charAt(0).toUpperCase() + folderName.slice(1);
+                const folderTitle = folderName.charAt(0).toUpperCase() + folderName.slice(1).replace(/[-_]/g, ' ');
+
+                const matchingItemIndex = node.items.findIndex(item => {
+                    const itemName = (item.path || item.folderPath || item.id).split('/').pop();
+                    return itemName.toLowerCase() === folderName.toLowerCase();
+                });
+                
+                let matchingEntry = null;
+                if (matchingItemIndex !== -1) {
+                    matchingEntry = node.items.splice(matchingItemIndex, 1)[0];
+                }
 
                 const details = document.createElement('details');
                 details.open = true; 
-                details.style.marginBottom = '5px';
+                details.style.marginBottom = '2px';
 
                 const summary = document.createElement('summary');
-                summary.textContent = `📁 ${folderTitle}`;
                 summary.style.cursor = 'pointer';
                 summary.style.fontWeight = 'bold';
-                summary.style.color = 'var(--accent, #ccc)';
                 summary.style.padding = '4px 0';
+                // Folders are blue
+                summary.style.color = 'var(--accent, #569cd6)'; 
+                
+                if (matchingEntry) {
+                    summary.innerHTML = `<span class="folder-link" style="transition: all 0.2s; border-bottom: 1px dashed transparent;">${folderTitle}</span>`;
+                    const textSpan = summary.querySelector('.folder-link');
+                    
+                    textSpan.onmouseover = () => {
+                        textSpan.style.filter = 'brightness(1.3)';
+                        textSpan.style.borderBottomColor = 'var(--accent, #569cd6)';
+                    };
+                    textSpan.onmouseout = () => {
+                        textSpan.style.filter = 'none';
+                        textSpan.style.borderBottomColor = 'transparent';
+                    };
+                    
+                    textSpan.onclick = (e) => {
+                        e.preventDefault(); 
+                        window.location.hash = matchingEntry.id;
+                    };
+                } else {
+                    summary.textContent = folderTitle;
+                    summary.style.transition = 'filter 0.2s';
+                    summary.onmouseover = () => summary.style.filter = 'brightness(1.3)';
+                    summary.onmouseout = () => summary.style.filter = 'none';
+                }
+
                 details.appendChild(summary);
 
                 const childrenContainer = document.createElement('div');
                 childrenContainer.style.paddingLeft = '15px'; 
-                childrenContainer.style.marginTop = '5px';
                 
-                // Recursive call for nested folders
                 renderNode(subNode, childrenContainer);
                 
                 details.appendChild(childrenContainer);
                 container.appendChild(details);
             });
 
-            // B) Sort and render items belonging to this level
             if (node.items.length > 0) {
                 const ul = document.createElement('ul');
                 ul.style.listStyleType = 'none';
                 ul.style.padding = '0';
                 ul.style.margin = '0';
 
-                // Sort items alphabetically by name
                 node.items.sort((a, b) => {
-                    const nameA = (a.name || a.id.split('/').pop()).toLowerCase();
-                    const nameB = (b.name || b.id.split('/').pop()).toLowerCase();
-                    return nameA.localeCompare(nameB);
+                    const folderA = (a.path || a.folderPath || a.id).split('/').pop().toLowerCase();
+                    const folderB = (b.path || b.folderPath || b.id).split('/').pop().toLowerCase();
+                    return folderA.localeCompare(folderB);
                 });
 
                 node.items.forEach(entry => {
                     const li = document.createElement('li');
-                    
-                    const folderName = entry.id.split('/').pop();
-                    const displayName = folderName.charAt(0).toUpperCase() + folderName.slice(1);
+                    const folderName = (entry.path || entry.folderPath || entry.id).split('/').pop();
+                    const displayName = folderName.charAt(0).toUpperCase() + folderName.slice(1).replace(/[-_]/g, ' ');
                     
                     li.textContent = displayName;
                     li.style.cursor = 'pointer';
                     li.style.padding = '4px 8px';
                     li.style.margin = '2px 0';
                     li.style.borderRadius = '4px';
-                    li.style.transition = 'background 0.2s';
+                    li.style.fontSize = '0.95rem';
+                    // Entry-only pages are white
+                    li.style.color = '#ffffff'; 
+                    li.style.transition = 'background 0.2s, color 0.2s';
                     
-                    li.onmouseover = () => li.style.background = 'rgba(255,255,255,0.05)';
-                    li.onmouseout = () => li.style.background = 'transparent';
+                    li.onmouseover = () => {
+                        li.style.background = 'rgba(255,255,255,0.06)';
+                        li.style.color = 'var(--accent, #569cd6)';
+                    };
+                    li.onmouseout = () => {
+                        li.style.background = 'transparent';
+                        li.style.color = '#ffffff';
+                    };
                     
                     li.onclick = () => window.location.hash = entry.id;
                     ul.appendChild(li);
@@ -132,26 +149,79 @@ const Sidebar = {
     },
 
     initUI() {
-        // Change the hardcoded Darksuun header text automatically
+        const renderIcon = (filename) => {
+            const path = `/resources/images/${filename}`; 
+            if (filename.toLowerCase().endsWith('.svg')) {
+                return `<div class="sb-icon" style="-webkit-mask-image: url('${path}'); mask-image: url('${path}');"></div>`;
+            } else {
+                return `<img class="sb-icon-img" src="${path}" alt="${filename}" onerror="this.style.display='none'">`;
+            }
+        };
+
         const headerH3 = document.querySelector('.sidebar-header h3');
-        if (headerH3 && headerH3.textContent.includes('DARKSUN')) {
+        if (headerH3) {
             headerH3.textContent = 'SYSTEM ARCHIVE';
             headerH3.style.letterSpacing = '1px';
+            headerH3.style.fontSize = '1.1rem';
+            headerH3.style.marginBottom = '15px';
         }
+
+        // Clean up old HTML buttons from the header
+        const oldButtons = document.querySelectorAll('.sidebar-header button');
+        oldButtons.forEach(btn => btn.remove());
 
         const sidebar = document.getElementById('sidebar');
         const content = document.getElementById('content');
         if (!sidebar || !content) return;
 
-        // Set up CSS variables for dynamic resizing
+        // Force Flexbox Layout on Sidebar
+        sidebar.style.display = 'flex';
+        sidebar.style.flexDirection = 'column';
+        sidebar.style.padding = '0'; // Reset padding so children can control it
+
+        // --- INJECT FIXED TOOLS SECTION ---
+        if (!document.getElementById('sb-tools')) {
+            const toolsContainer = document.createElement('div');
+            toolsContainer.id = 'sb-tools';
+            
+            toolsContainer.innerHTML = `
+                <!-- Distinct Home Button -->
+                <button class="sb-card home-card" onclick="window.location.hash='home'">
+                    <div class="sb-icon-wrapper">${renderIcon('icon-home.svg')}</div>
+                    <div class="sb-text"><h4>Home Dashboard</h4></div>
+                </button>
+
+                <div class="sb-divider"></div>
+
+                <!-- Database Tools -->
+                <button class="sb-card" onclick="window.location.hash='database'">
+                    <div class="sb-icon-wrapper">${renderIcon('icon-archive.svg')}</div>
+                    <div class="sb-text"><h4>Full Archive</h4></div>
+                </button>
+                <button class="sb-card" onclick="RelationForge.open()">
+                    <div class="sb-icon-wrapper">${renderIcon('icon-forge.svg')}</div>
+                    <div class="sb-text"><h4>Relationship Forge</h4></div>
+                </button>
+                <button class="sb-card" onclick="EntryCreator.openModal()">
+                    <div class="sb-icon-wrapper">${renderIcon('icon-create.svg')}</div>
+                    <div class="sb-text"><h4>Create Entry</h4></div>
+                </button>
+                <button class="sb-card" onclick="if(typeof BatchUploader !== 'undefined') BatchUploader.open(); else alert('Not available.');">
+                    <div class="sb-icon-wrapper">${renderIcon('icon-upload.svg')}</div>
+                    <div class="sb-text"><h4>Batch Uploader</h4></div>
+                </button>
+            `;
+            
+            const header = document.querySelector('.sidebar-header');
+            header.style.padding = '20px 15px 5px 15px';
+            header.insertAdjacentElement('afterend', toolsContainer);
+        }
+
         document.documentElement.style.setProperty('--sidebar-width', `${this.width}px`);
         
-        // Inject styles for the resizer and toggle
         const style = document.createElement('style');
         style.innerHTML = `
-            :root {
-                --sidebar-width: 280px;
-            }
+            :root { --sidebar-width: 280px; }
             #sidebar {
                 width: var(--sidebar-width) !important;
                 position: fixed;
@@ -160,93 +230,161 @@ const Sidebar = {
                 bottom: 0;
                 z-index: 1000;
                 transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                background: var(--bg-dark, #111);
+                border-right: 1px solid var(--border, #333);
+                box-sizing: border-box;
+                overflow: hidden; /* Hide main scrollbar, let fileList scroll */
             }
-            #sidebar.collapsed {
-                transform: translateX(-100%);
-            }
+            #sidebar.collapsed { transform: translateX(-100%); }
             #content {
                 margin-left: var(--sidebar-width) !important;
                 transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             }
-            #content.collapsed {
-                margin-left: 0 !important;
+            #content.collapsed { margin-left: 0 !important; }
+            
+            /* Structural Separations */
+            .sidebar-header { flex-shrink: 0; }
+            
+            #sb-tools { 
+                flex-shrink: 0; 
+                padding: 0 15px 15px 15px; 
+                border-bottom: 1px solid var(--border, #333); 
+                box-shadow: 0 4px 15px -5px rgba(0,0,0,0.5); 
+                z-index: 10; 
+                display: flex; 
+                flex-direction: column; 
+                gap: 6px; 
             }
-            #sidebar-resizer {
-                position: absolute;
-                top: 0;
-                right: -3px;
-                width: 6px;
-                height: 100%;
-                cursor: ew-resize;
-                background: transparent;
-                z-index: 1001;
-                transition: background 0.2s;
+            
+            #fileList { 
+                flex-grow: 1; 
+                overflow-y: auto; 
+                padding: 15px; 
+                margin: 0; 
             }
-            #sidebar-resizer:hover, #sidebar-resizer.resizing {
-                background: var(--accent);
-            }
-            #sidebar-toggle {
-                position: fixed;
-                top: 15px;
-                left: calc(var(--sidebar-width) + 15px);
-                z-index: 999;
+            
+            /* Custom Scrollbar for Folder Tree */
+            #fileList::-webkit-scrollbar { width: 6px; }
+            #fileList::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 3px; }
+
+            /* Navigation Cards */
+            .sb-card {
                 background: var(--bg-panel, #1e1e1e);
-                border: 1px solid var(--border, #444);
-                color: var(--text-main, #d4d4d4);
-                padding: 8px 12px;
-                border-radius: 6px;
+                border: 1px solid var(--border, #333);
+                padding: 8px 10px;
+                border-radius: 8px;
                 cursor: pointer;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                box-shadow: 0 2px 5px rgba(0,0,0,0.5);
                 display: flex;
                 align-items: center;
-                justify-content: center;
+                gap: 12px;
+                transition: all 0.2s ease;
+                text-align: left;
+                width: 100%;
+                box-sizing: border-box;
             }
-            #sidebar-toggle:hover {
+            .sb-card:hover {
                 border-color: var(--accent);
-                color: var(--accent);
+                background: rgba(255,255,255,0.03);
+                transform: translateX(3px);
             }
-            #sidebar-toggle.collapsed {
-                left: 15px;
+            
+            /* Separated Home Card */
+            .sb-card.home-card {
+                border-color: var(--accent);
+                background: rgba(255,255,255,0.03);
+                margin-bottom: 5px;
             }
+            .sb-card.home-card:hover {
+                background: var(--accent);
+            }
+            .sb-card.home-card:hover .sb-icon { background-color: var(--bg-dark); }
+            .sb-card.home-card:hover .sb-text h4 { color: var(--bg-dark); }
+            
+            .sb-divider { height: 1px; background: var(--border, #333); margin: 5px 0; }
+
+            /* Icons & Text */
+            .sb-icon-wrapper {
+                width: 28px;
+                height: 28px;
+                flex-shrink: 0;
+                border-radius: 6px;
+                background: rgba(255,255,255,0.03);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 4px;
+            }
+            .sb-icon {
+                width: 100%;
+                height: 100%;
+                background-color: var(--text-main, #fff);
+                -webkit-mask-size: contain;
+                -webkit-mask-repeat: no-repeat;
+                -webkit-mask-position: center;
+                mask-size: contain;
+                mask-repeat: no-repeat;
+                mask-position: center;
+                transition: background-color 0.2s;
+            }
+            .sb-card:hover .sb-icon { background-color: var(--accent); }
+            .sb-icon-img { width: 100%; height: 100%; object-fit: contain; }
+            .sb-text h4 {
+                margin: 0;
+                font-size: 0.85rem;
+                color: var(--text-main, #d4d4d4);
+                font-weight: 600;
+                transition: color 0.2s;
+            }
+            .sb-card:hover .sb-text h4 { color: var(--accent); }
+            
+            /* Resizer & Toggle */
+            #sidebar-resizer {
+                position: absolute; top: 0; right: -3px; width: 6px; height: 100%;
+                cursor: ew-resize; background: transparent; z-index: 1001; transition: background 0.2s;
+            }
+            #sidebar-resizer:hover, #sidebar-resizer.resizing { background: var(--accent); }
+            
+            #sidebar-toggle {
+                position: fixed; top: 15px; left: calc(var(--sidebar-width) + 15px);
+                z-index: 999; background: var(--bg-panel, #1e1e1e); border: 1px solid var(--border, #444);
+                color: var(--text-main, #d4d4d4); padding: 8px 12px; border-radius: 6px; cursor: pointer;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+                display: flex; align-items: center; justify-content: center;
+            }
+            #sidebar-toggle:hover { border-color: var(--accent); color: var(--accent); }
+            #sidebar-toggle.collapsed { left: 15px; }
         `;
         document.head.appendChild(style);
 
-        // 1. Inject Drag Resizer
         const resizer = document.createElement('div');
         resizer.id = 'sidebar-resizer';
         sidebar.appendChild(resizer);
 
-        // 2. Inject Toggle Button
         const toggleBtn = document.createElement('button');
         toggleBtn.id = 'sidebar-toggle';
         toggleBtn.innerHTML = '☰';
         toggleBtn.title = "Toggle Sidebar";
         document.body.appendChild(toggleBtn);
 
-        // Toggle Logic
         toggleBtn.addEventListener('click', () => {
             sidebar.classList.toggle('collapsed');
             content.classList.toggle('collapsed');
             toggleBtn.classList.toggle('collapsed');
         });
 
-        // Resize Logic
         let isResizing = false;
-
-        resizer.addEventListener('mousedown', (e) => {
+        resizer.addEventListener('mousedown', () => {
             isResizing = true;
             resizer.classList.add('resizing');
             document.body.style.cursor = 'ew-resize';
-            document.body.style.userSelect = 'none'; // Prevent text highlighting while dragging
+            document.body.style.userSelect = 'none';
         });
 
         document.addEventListener('mousemove', (e) => {
             if (!isResizing) return;
             let newWidth = e.clientX;
-            if (newWidth < 200) newWidth = 200; // Minimum width
-            if (newWidth > 600) newWidth = 600; // Maximum width
-            
+            if (newWidth < 200) newWidth = 200;
+            if (newWidth > 600) newWidth = 600;
             document.documentElement.style.setProperty('--sidebar-width', `${newWidth}px`);
         });
 

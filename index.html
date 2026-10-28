@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dynamic Wiki Prototype</title>
+    <link rel="icon" type="image/png" href="/resources/images/icon.svg">
     <link rel="stylesheet" href="css/style.css">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script> <!-- VISUAL GRAPH LIBRARY -->
@@ -65,9 +66,10 @@
     <script src="js/modules/galleryOrganizer.js"></script>
     <script src="js/modules/relationForge.js"></script>
     <script src="js/modules/relationWeb.js"></script>
-    
-    <!-- Orquestador y App -->
-    <script src="js/modules/editor.js"></script>
+    <script src="js/modules/editor.js"></script>           <!-- 1. Load the Engine First -->
+    <script src="js/modules/editor_shared.js"></script>    <!-- 2. Load Shared Tools & Palette Plugin -->
+    <script src="js/modules/editor_character.js"></script> <!-- 3. Load Character Plugin -->
+    <script src="js/modules/editor_lore.js"></script>      <!-- 4. Load Lore Plugin -->
     <script src="js/app.js"></script>
     
 

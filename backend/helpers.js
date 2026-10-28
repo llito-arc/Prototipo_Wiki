@@ -46,8 +46,14 @@ function rebuildGlobalDictionary(rootDir) {
                     let data = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
                     if (data.id) {
                         const relativePath = currentPath.split(path.sep).join('/').split('worlds/')[1];
-                        const dictEntry = { id: data.id, name: data.name, path: `worlds/${relativePath}` };
+                        const fullRelPath = `worlds/${relativePath}`;
+                        const dictEntry = { id: data.id, name: data.name, path: fullRelPath };
                         
+                        // NEW: Map the hash ID and the full path directly so lookups by ID work
+                        dictionary[data.id] = dictEntry;
+                        dictionary[data.id.toLowerCase()] = dictEntry;
+                        dictionary[fullRelPath.toLowerCase()] = dictEntry;
+
                         // Map folder name and character name to the entry
                         dictionary[path.basename(currentPath).toLowerCase()] = dictEntry;
                         if (data.name) dictionary[data.name.toLowerCase()] = dictEntry;

@@ -2,96 +2,121 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { getImagesRecursively, rebuildGlobalDictionary } = require('./helpers');
-const { exiftool } = require('exiftool-vendored');
+//const { getImagesRecursively, rebuildGlobalDictionary } = require('./helpers');
 
 const router = express.Router();
 const rootDir = path.join(__dirname, '..');
 
-// --- 1. ENDPOINT LIGERO: Solo el índice para la Sidebar ---
-router.get('/wiki-index', (req, res) => {
-    let index = [];
+// --- 0. CORE MAPPING ENGINE ---
+let globalIdMap = {};
+let globalPathToIdMap = {};
+
+function buildIdMap() {
+    globalIdMap = {};
+    globalPathToIdMap = {};
     
-    function scanIndex(currentDir, baseDir) {
-        if (!fs.existsSync(currentDir)) return;
-        const files = fs.readdirSync(currentDir);
-        
-        if (['node_modules', 'css', 'js', '.git', 'backend'].includes(path.basename(currentDir))) return;
+    function scan(dir) {
+        if (!fs.existsSync(dir)) return;
+        const files = fs.readdirSync(dir);
+        if (['node_modules', 'css', 'js', '.git', 'backend'].includes(path.basename(dir))) return;
 
         if (files.includes('data.json')) {
-            const relativePath = path.relative(baseDir, currentDir).replace(/\\/g, '/');
             try {
-                const rawText = fs.readFileSync(path.join(currentDir, 'data.json'), 'utf-8');
-                const data = JSON.parse(rawText);
-                
-                index.push({
-                    id: relativePath,
-                    name: data.name || data.nombre || relativePath.toUpperCase(),
-                    type: data.type || data.tipo || 'lore'
-                });
-            } catch (error) {
-                console.error(`[Server] Error leyendo JSON para índice en ${currentDir}`);
+                const relativePath = path.relative(rootDir, dir).replace(/\\/g, '/');
+                const data = JSON.parse(fs.readFileSync(path.join(dir, 'data.json'), 'utf-8'));
+                if (data.id) {
+                    globalIdMap[data.id] = relativePath;
+                    globalPathToIdMap[relativePath] = data.id; // Reverse lookup for migration
+                }
+            } catch (e) {
+                console.error(`[Server] Mapping error in ${dir}`);
             }
         }
         
         files.forEach(file => {
-            const filePath = path.join(currentDir, file);
-            if (fs.statSync(filePath).isDirectory()) {
-                scanIndex(filePath, baseDir);
+            const filePath = path.join(dir, file);
+            if (fs.statSync(filePath).isDirectory()) scan(filePath);
+        });
+    }
+    scan(path.join(rootDir, 'worlds'));
+}
+
+// Initialize map on server boot
+buildIdMap();
+function getLocalImages(dir) {
+    let results = [];
+    const validExts = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'];
+    
+    // 1. Scan the main directory for images (e.g., portrait, banner, reference)
+    if (fs.existsSync(dir)) {
+        fs.readdirSync(dir).forEach(file => {
+            if (validExts.includes(path.extname(file).toLowerCase())) {
+                results.push({ fullPath: path.join(dir, file), fileName: file });
             }
         });
     }
+    
+    // 2. Scan the 'images' subdirectory for additional images
+    const imgDir = path.join(dir, 'images');
+    if (fs.existsSync(imgDir)) {
+        fs.readdirSync(imgDir).forEach(file => {
+            if (validExts.includes(path.extname(file).toLowerCase())) {
+                results.push({ fullPath: path.join(imgDir, file), fileName: file });
+            }
+        });
+    }
+    
+    return results;
+}
 
-    scanIndex(rootDir, rootDir);
+// --- 1. ENDPOINT LIGERO: Sidebar Index ---
+router.get('/wiki-index', (req, res) => {
+    let index = [];
+    buildIdMap(); // Refresh mapping
+    
+    for (const [id, relPath] of Object.entries(globalIdMap)) {
+        try {
+            const data = JSON.parse(fs.readFileSync(path.join(rootDir, relPath, 'data.json'), 'utf-8'));
+            index.push({
+                id: id, // Now strictly passes the hash ID
+                path: relPath,
+                name: data.name || data.nombre || relPath.toUpperCase(),
+                type: data.type || data.tipo || 'lore'
+            });
+        } catch (e) {}
+    }
     res.json(index);
 });
 
 // --- 1.5 ENDPOINT: Escáner completo para la Base de Datos ---
 router.get('/database', (req, res) => {
     let roster = [];
+    buildIdMap(); // Refresh mapping
     
-    function scanDatabase(currentDir, baseDir) {
-        if (!fs.existsSync(currentDir)) return;
-        const files = fs.readdirSync(currentDir);
-        
-        if (['node_modules', 'css', 'js', '.git', 'backend'].includes(path.basename(currentDir))) return;
-
-        if (files.includes('data.json')) {
-            const relativePath = path.relative(baseDir, currentDir).replace(/\\/g, '/');
-            try {
-                const rawText = fs.readFileSync(path.join(currentDir, 'data.json'), 'utf-8');
-                const data = JSON.parse(rawText);
-                
-                let portraitUrl = null;
-                const allImgs = getImagesRecursively(currentDir);
-                const portImg = allImgs.find(img => img.fileName.toLowerCase().includes('portrait'));
-                
-                if (portImg) {
-                    portraitUrl = path.relative(rootDir, portImg.fullPath).replace(/\\/g, '/');
-                }
-
-                roster.push({
-                    id: relativePath,
-                    baseName: path.basename(currentDir),
-                    name: data.name || data.nombre || path.basename(currentDir),
-                    color: data.color || data.nameColor || null,
-                    portrait: portraitUrl,
-                    raw: data
-                });
-            } catch (error) {
-                console.error(`Error leyendo JSON en ${currentDir}`);
+    for (const [id, relPath] of Object.entries(globalIdMap)) {
+        const currentDir = path.join(rootDir, relPath);
+        try {
+            const data = JSON.parse(fs.readFileSync(path.join(currentDir, 'data.json'), 'utf-8'));
+            
+            let portraitUrl = null;
+            const allImgs = getLocalImages(currentDir);
+            const portImg = allImgs.find(img => img.fileName.toLowerCase().includes('portrait'));
+            
+            if (portImg) {
+                portraitUrl = path.relative(rootDir, portImg.fullPath).replace(/\\/g, '/');
             }
-        }
-        
-        files.forEach(file => {
-            const filePath = path.join(currentDir, file);
-            if (fs.statSync(filePath).isDirectory()) {
-                scanDatabase(filePath, baseDir);
-            }
-        });
+
+            roster.push({
+                id: id, // Now strictly passes the hash ID
+                folderPath: relPath,
+                baseName: path.basename(currentDir),
+                name: data.name || data.nombre || path.basename(currentDir),
+                color: data.color || data.nameColor || null,
+                portrait: portraitUrl,
+                raw: data
+            });
+        } catch (e) {}
     }
-
-    scanDatabase(path.join(rootDir, 'worlds'), rootDir); 
     res.json(roster);
 });
 
@@ -100,45 +125,30 @@ router.get('/entry', async (req, res) => {
     try {
         if (!req.query.id) return res.status(400).json({ error: "Falta el ID de la entrada" });
         
-        const entryId = decodeURIComponent(req.query.id); 
-        const targetDir = path.join(rootDir, entryId);
+        const reqId = decodeURIComponent(req.query.id); 
+        // TRANSLATE ID TO PATH (Fallback to raw path if ID is missing during transition)
+        const relativePath = globalIdMap[reqId] || reqId; 
+        const targetDir = path.join(rootDir, relativePath);
         
         if (!fs.existsSync(targetDir) || !fs.existsSync(path.join(targetDir, 'data.json'))) {
             return res.status(404).json({ error: "Entrada no encontrada" });
         }
 
-        let entry = { id: entryId, data: {}, images: [], portrait: null, banner: null, references: [] };
+        let entry = { id: reqId, folderPath: relativePath, data: {}, images: [], portrait: null, banner: null, references: [] };
 
         try {
-            const rawText = fs.readFileSync(path.join(targetDir, 'data.json'), 'utf-8');
-            entry.data = JSON.parse(rawText);
-        } catch (error) {
-            console.error(`[Server] Error parsing data.json for ${entryId}`);
-        }
+            entry.data = JSON.parse(fs.readFileSync(path.join(targetDir, 'data.json'), 'utf-8'));
+        } catch (error) {}
 
-        let allImages = [];
-        try {
-            allImages = getImagesRecursively(targetDir) || [];
-        } catch (e) {
-            console.error(`[Server] Error scanning images in ${targetDir}`);
-        }
+        let allImages = getLocalImages(targetDir);
         
-        // THE FIX: Ditch ExifTool for page loads. Read the lightning-fast OS Modified Date (mtime) 
-        // which we already synchronized to match your custom timeline dates.
         const imagesWithExif = allImages.map(img => {
             let timestamp = 0;
             try {
-                if (fs.existsSync(img.fullPath)) {
-                    timestamp = fs.statSync(img.fullPath).mtimeMs; 
-                }
-            } catch (e) {
-                timestamp = 0; 
-            }
+                if (fs.existsSync(img.fullPath)) timestamp = fs.statSync(img.fullPath).mtimeMs; 
+            } catch (e) {}
             return { ...img, realTimestamp: timestamp || 0 };
-        });
-
-        // Sort Newest to Oldest (Descending)
-        imagesWithExif.sort((a, b) => b.realTimestamp - a.realTimestamp);
+        }).sort((a, b) => b.realTimestamp - a.realTimestamp);
         
         imagesWithExif.forEach(img => {
             if (!img.fullPath || !img.fileName) return; 
@@ -146,18 +156,10 @@ router.get('/entry', async (req, res) => {
             const imgRelativeUrl = path.relative(rootDir, img.fullPath).replace(/\\/g, '/');
             const nameLower = img.fileName.toLowerCase();
 
-            if (nameLower.includes('portrait')) {
-                entry.portrait = imgRelativeUrl;
-            } else if (nameLower.includes('banner')) {   
-                entry.banner = imgRelativeUrl;
-            } else if (nameLower.includes('reference')) {
-                entry.references.push(imgRelativeUrl);
-            } else {
-                entry.images.push({
-                    fullPath: imgRelativeUrl,
-                    realTimestamp: img.realTimestamp
-                });
-            }
+            if (nameLower.includes('portrait')) entry.portrait = imgRelativeUrl;
+            else if (nameLower.includes('banner')) entry.banner = imgRelativeUrl;
+            else if (nameLower.includes('reference')) entry.references.push(imgRelativeUrl);
+            else entry.images.push({ fullPath: imgRelativeUrl, realTimestamp: img.realTimestamp });
         });
         
         entry.references.sort();
@@ -174,15 +176,15 @@ router.get('/entry', async (req, res) => {
 // --- ENDPOINT: Guardar datos editados ---
 router.post('/save-entry', (req, res) => {
     const { id, data } = req.body;
-
-    if (!id || !data) {
-        return res.status(400).json({ error: "Missing data or entry ID." });
-    }
+    if (!id || !data) return res.status(400).json({ error: "Missing data or entry ID." });
 
     try {
-        const targetPath = path.join(rootDir, decodeURIComponent(id), 'data.json');
-        fs.writeFileSync(targetPath, JSON.stringify(data, null, 2), 'utf-8');
+        const reqId = decodeURIComponent(id);
+        const relativePath = globalIdMap[reqId] || reqId; 
+        const targetPath = path.join(rootDir, relativePath, 'data.json');
         
+        fs.writeFileSync(targetPath, JSON.stringify(data, null, 2), 'utf-8');
+        buildIdMap(); // Update maps
         rebuildGlobalDictionary(rootDir);
         console.log(`[Server] 💾 Entry saved successfully at ${id}/data.json`);
         res.json({ success: true, message: "Saved successfully" });
@@ -223,9 +225,7 @@ router.post('/create-entry', (req, res) => {
     const safeFolderName = decodeURIComponent(folderName).toLowerCase().replace(/[\s\W-]+/g, '_');
     const newDirPath = path.join(rootDir, safeParentDir, safeFolderName);
 
-    if (fs.existsSync(newDirPath)) {
-        return res.status(400).json({ error: "A folder with this name already exists." });
-    }
+    if (fs.existsSync(newDirPath)) return res.status(400).json({ error: "A folder with this name already exists." });
 
     try {
         fs.mkdirSync(newDirPath, { recursive: true });
@@ -235,9 +235,7 @@ router.post('/create-entry', (req, res) => {
         const templatePath = path.join(rootDir, 'resources', templateFolder, 'data.json');
         
         let data = {};
-        if (fs.existsSync(templatePath)) {
-            data = JSON.parse(fs.readFileSync(templatePath, 'utf-8'));
-        }
+        if (fs.existsSync(templatePath)) data = JSON.parse(fs.readFileSync(templatePath, 'utf-8'));
 
         data.id = crypto.randomBytes(4).toString('hex');
         data.name = decodeURIComponent(folderName).charAt(0).toUpperCase() + decodeURIComponent(folderName).slice(1);
@@ -245,9 +243,11 @@ router.post('/create-entry', (req, res) => {
 
         fs.writeFileSync(path.join(newDirPath, 'data.json'), JSON.stringify(data, null, 2), 'utf-8');
         
+        buildIdMap(); // Instantly map the new entry
         rebuildGlobalDictionary(rootDir);
 
-        res.json({ success: true, path: `${safeParentDir}/${safeFolderName}` });
+        // Return the NEW ID instead of the path
+        res.json({ success: true, id: data.id });
     } catch (error) {
         console.error("[Server] Error creating entry:", error);
         res.status(500).json({ error: "Internal error creating files" });
@@ -258,14 +258,13 @@ router.post('/create-entry', (req, res) => {
 // --- ENDPOINT: Batch Relationship Forge ---
 router.post('/batch-relationships', (req, res) => {
     const { updates, overwrite } = req.body;
-    
-    if (!updates || typeof updates !== 'object') {
-        return res.status(400).json({ error: "Invalid payload provided." });
-    }
+    if (!updates || typeof updates !== 'object') return res.status(400).json({ error: "Invalid payload provided." });
 
     try {
         for (const [entryId, newRelations] of Object.entries(updates)) {
-            const targetPath = path.join(rootDir, decodeURIComponent(entryId), 'data.json');
+            const reqId = decodeURIComponent(entryId);
+            const relativePath = globalIdMap[reqId] || reqId; 
+            const targetPath = path.join(rootDir, relativePath, 'data.json');
             
             if (fs.existsSync(targetPath)) {
                 const data = JSON.parse(fs.readFileSync(targetPath, 'utf-8'));
@@ -278,10 +277,7 @@ router.post('/batch-relationships', (req, res) => {
                         // REMOVE THE RELATIONSHIP
                         if (existingIndex >= 0) data.relationships.splice(existingIndex, 1);
                     } else if (existingIndex >= 0) {
-                        // UPDATE EXISTING
-                        if (overwrite) {
-                            data.relationships[existingIndex] = { ...data.relationships[existingIndex], ...newRel };
-                        }
+                        if (overwrite) data.relationships[existingIndex] = { ...data.relationships[existingIndex], ...newRel };
                     } else {
                         // ADD NEW
                         data.relationships.push(newRel);
@@ -298,6 +294,91 @@ router.post('/batch-relationships', (req, res) => {
     } catch (error) {
         console.error("[Server] Error forging relationships:", error);
         res.status(500).json({ error: "Failed to forge relationships." });
+    }
+});
+
+// --- MIGRATION ENDPOINT: Convert Paths to IDs ---
+// --- MIGRATION & FIX ENDPOINT ---
+router.post('/migrate-relationships', (req, res) => {
+    buildIdMap(); 
+    let updatedCount = 0;
+
+    function scanAndFix(dir) {
+        if (!fs.existsSync(dir)) return;
+        const files = fs.readdirSync(dir);
+        if (['node_modules', 'css', 'js', '.git', 'backend'].includes(path.basename(dir))) return;
+
+        if (files.includes('data.json')) {
+            const targetPath = path.join(dir, 'data.json');
+            let changed = false;
+            const data = JSON.parse(fs.readFileSync(targetPath, 'utf-8'));
+
+            // 1. If the character file itself had the old ID "2", fix it to "rufubeds"
+            if (String(data.id) === '2') {
+                data.id = 'rufubeds';
+                changed = true;
+            }
+
+            // 2. Fix relationships pointing to "2" or old folder paths
+            if (data.relationships && Array.isArray(data.relationships)) {
+                data.relationships.forEach(rel => {
+                    if (String(rel.target_id) === '2') {
+                        rel.target_id = 'rufubeds';
+                        changed = true;
+                    } else if (globalPathToIdMap[rel.target_id]) {
+                        rel.target_id = globalPathToIdMap[rel.target_id];
+                        changed = true;
+                    }
+                });
+            }
+
+            if (changed) {
+                fs.writeFileSync(targetPath, JSON.stringify(data, null, 2), 'utf-8');
+                updatedCount++;
+            }
+        }
+
+        files.forEach(file => {
+            const filePath = path.join(dir, file);
+            if (fs.statSync(filePath).isDirectory()) scanAndFix(filePath);
+        });
+    }
+
+    scanAndFix(path.join(rootDir, 'worlds'));
+    buildIdMap();
+    rebuildGlobalDictionary(rootDir);
+
+    res.json({ success: true, message: `Fixed ID "2" -> "rufubeds" and migrated relationships in ${updatedCount} files.` });
+});
+
+// --- ENDPOINT: Direct Image Upload from Editor ---
+router.post('/upload-image', (req, res) => {
+    const { id, filename, base64Data } = req.body;
+    if (!id || !filename || !base64Data) return res.status(400).json({ error: "Missing data" });
+
+    try {
+        const reqId = decodeURIComponent(id);
+        const relativePath = globalIdMap[reqId] || reqId; // Automatically handles deep nested folders!
+        const imagesDir = path.join(rootDir, relativePath, 'images');
+
+        // Create the images directory if it doesn't exist
+        if (!fs.existsSync(imagesDir)) {
+            fs.mkdirSync(imagesDir, { recursive: true });
+        }
+
+        // Sanitize the filename to prevent saving errors
+        const safeFilename = filename.replace(/[^a-zA-Z0-9.-_]/g, '_');
+        const targetPath = path.join(imagesDir, safeFilename);
+
+        // Strip the base64 prefix and save the binary file
+        const base64Content = base64Data.split(';base64,').pop();
+        fs.writeFileSync(targetPath, base64Content, { encoding: 'base64' });
+
+        console.log(`[Server] 🖼️ Image uploaded: ${relativePath}/images/${safeFilename}`);
+        res.json({ success: true, filename: safeFilename });
+    } catch (error) {
+        console.error("[Server] Error uploading image:", error);
+        res.status(500).json({ error: "Upload failed" });
     }
 });
 

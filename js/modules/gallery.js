@@ -3,17 +3,16 @@
  * Renders the thumbnail grid and safely passes data to the Timeline Organizer.
  */
 const GalleryTemplate = {
-    currentImages: [], // Safely stores data in memory to prevent HTML string errors
+    currentImages: [], 
 
-    renderHTML(imagesDataArray, entryId) {
+    renderHTML(imagesDataArray, folderPath) {
         if (!imagesDataArray || imagesDataArray.length === 0) return '';
         
         this.currentImages = imagesDataArray;
         
-        // Extract just the string URLs to keep the Lightbox compatible
         const stringUrls = imagesDataArray.map(img => typeof img === 'string' ? img : img.fullPath);
         if (typeof Lightbox !== 'undefined') {
-            Lightbox.setContext(stringUrls, entryId);
+            Lightbox.setContext(stringUrls, folderPath);
         }
 
         let imagesHTML = imagesDataArray.map((img, index) => {
@@ -41,9 +40,9 @@ const GalleryTemplate = {
             <div class="gallery-header-row">
                 <h3>Art Gallery</h3>
                 <div style="display: flex; gap: 10px;">
-                    <!-- Pulls the array directly from Javascript memory -->
                     <button class="btn-go" onclick="GalleryOrganizer.open(GalleryTemplate.currentImages)">📅 Organize Timeline</button>
-                    <button class="btn-go" onclick="GalleryTemplate.openFolder('${entryId}')">📁 Open Local Folder</button>
+                    <!-- FIX: Usamos folderPath para abrir la carpeta correcta en el SO -->
+                    <button class="btn-go" onclick="GalleryTemplate.openFolder('${folderPath}')">📁 Open Local Folder</button>
                 </div>
             </div>
             
@@ -51,12 +50,12 @@ const GalleryTemplate = {
         `;
     },
 
-    async openFolder(entryId) {
+    async openFolder(targetPath) {
         try {
             await fetch('/api/open-folder', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ targetPath: `${entryId}/images` })
+                body: JSON.stringify({ targetPath: targetPath }) // Envía la ruta limpia
             });
         } catch (error) {
             console.error("[Gallery] Error requesting folder open:", error);

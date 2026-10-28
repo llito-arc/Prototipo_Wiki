@@ -47,14 +47,16 @@ const DatabaseTemplate = {
         try {
             const response = await fetch('/api/database');
             this.allEntries = await response.json();
-            this.allEntries.sort((a, b) => a.id.localeCompare(b.id));
+            // Sort alphabetically by Name instead of random Hash ID
+            this.allEntries.sort((a, b) => a.name.localeCompare(b.name));
             
-            // 3. Auto-harvest unique Types and Worlds
+            // 3. Auto-harvest unique Types and Worlds using folderPath
             this.allEntries.forEach(entry => {
                 if (entry.raw && entry.raw.type) {
                     this.availableTypes.add(entry.raw.type.toLowerCase().trim());
                 }
-                const parts = entry.id.split('/');
+                const pathStr = entry.folderPath || entry.id;
+                const parts = pathStr.split('/');
                 if (parts[0] === 'worlds' && parts[1]) {
                     this.availableWorlds.add(parts[1].toLowerCase().trim());
                 }
@@ -144,9 +146,9 @@ const DatabaseTemplate = {
                 <div class="db-header">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
                         <h1 class="db-title" style="margin: 0;">Entity Registry</h1>
-                        <button onclick="RelationWeb.open()" style="background: var(--bg-dark); border: 1px solid var(--accent); color: var(--accent); padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">🕸️ View Network Web</button>
+                        <button onclick="RelationWeb.open()" style="background: var(--bg-dark); border: 1px solid var(--accent); color: var(--accent); padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">Relationships</button>
                     </div>
-                    <input type="text" id="db-search-input" class="db-search" placeholder="🔍 Search multi-terms (e.g. 'darksuun rufus' or 'character')..." value="${this.searchText}" oninput="DatabaseTemplate.updateFilter('text', this.value)">
+                    <input type="text" id="db-search-input" class="db-search" placeholder="Search multi-terms" value="${this.searchText}" oninput="DatabaseTemplate.updateFilter('text', this.value)">
                     
                     <div class="db-filter-row">
                         <span class="db-filter-label">Worlds</span>
@@ -185,12 +187,12 @@ const DatabaseTemplate = {
         const gridEl = document.getElementById('db-live-grid');
         if (!gridEl) return;
 
-        // Split the search text into multiple keywords so 'darksuun rufus' works
         const searchTerms = this.searchText.toLowerCase().split(/\s+/).filter(t => t.length > 0);
 
         const filtered = this.allEntries.filter(char => {
             const charType = (char.raw && char.raw.type) ? char.raw.type.toLowerCase() : '';
-            const parts = char.id.split('/');
+            const pathStr = char.folderPath || char.id;
+            const parts = pathStr.split('/');
             const charWorld = (parts[0] === 'worlds' && parts[1]) ? parts[1].toLowerCase() : '';
 
             // 1. Multi-Term Search Match
@@ -198,12 +200,12 @@ const DatabaseTemplate = {
                 char.name.toLowerCase().includes(term) || 
                 char.baseName.toLowerCase().includes(term) || 
                 char.id.toLowerCase().includes(term) ||
+                pathStr.toLowerCase().includes(term) ||
                 charType.includes(term) ||
                 charWorld.includes(term)
             );
             
             // 2. Multi-Select Type Match
-            // If the Set is empty, it means "Everything" is selected
             const typeMatch = this.activeTypes.size === 0 || this.activeTypes.has(charType);
             
             // 3. Multi-Select World Match
@@ -223,7 +225,8 @@ const DatabaseTemplate = {
                 : `window.location.hash='${char.id}'`;
 
             const charType = (char.raw && char.raw.type) ? this.capitalize(char.raw.type) : 'Unknown';
-            const parts = char.id.split('/');
+            const pathStr = char.folderPath || char.id;
+            const parts = pathStr.split('/');
             const charWorld = (parts[0] === 'worlds' && parts[1]) ? this.capitalize(parts[1]) : 'Unknown';
 
             return `

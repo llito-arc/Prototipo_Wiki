@@ -70,22 +70,33 @@ const DataGrid = {
                     
                     validItems.forEach(item => {
                         if (key.toLowerCase() === 'relationships') {
-                            const rawName = item.target_id ? item.target_id.split('/').pop().replace(/[-_]/g, ' ') : 'Unknown';
-                            let cleanName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-                            
-                            // 2. Pass the name directly through the Supervisor for automatic linking
-                            let nameHTML = cleanName;
-                            if (typeof Supervisor !== 'undefined') {
-                                nameHTML = Supervisor.parseText(cleanName);
+                            let nameHTML = 'Unknown';
+                            const rawTarget = item.target_id ? item.target_id.trim() : '';
+
+                            if (rawTarget) {
+                                // 1. Look up the target_id in Supervisor's dictionary to get the real character name and ID
+                                const dictEntry = (typeof Supervisor !== 'undefined' && Supervisor.dictionary) 
+                                    ? (Supervisor.dictionary[rawTarget] || Supervisor.dictionary[rawTarget.toLowerCase()]) 
+                                    : null;
+
+                                if (dictEntry) {
+                                    const displayName = dictEntry.name || rawTarget;
+                                    nameHTML = `<a href="javascript:void(0)" class="wiki-link" data-path="${dictEntry.id}" style="color: var(--accent, #4da6ff); text-decoration: none; border-bottom: 1px dotted var(--accent, #4da6ff); font-weight: bold;">${displayName}</a>`;
+                                } else {
+                                    // Fallback if not found in dictionary yet
+                                    const rawName = rawTarget.split('/').pop().replace(/[-_]/g, ' ');
+                                    const cleanName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                                    nameHTML = typeof Supervisor !== 'undefined' ? Supervisor.parseText(cleanName) : cleanName;
+                                }
                             }
 
-                            // 3. Pass the context description through the Supervisor as well
+                            // 2. Pass the context description through the Supervisor as well
                             let parsedContext = item.context || '';
                             if (parsedContext && typeof Supervisor !== 'undefined') {
                                 parsedContext = Supervisor.parseText(parsedContext);
                             }
                             
-                            // 4. Render with the original, clean style (Only showing the Label)
+                            // 3. Render relationship card
                             html += `
                                 <div class="data-card">
                                     <div class="data-card-header">
@@ -96,7 +107,6 @@ const DataGrid = {
                                 </div>
                             `;
                         } else {
-                            // Fallback for any other arrays of objects you create in the future
                             html += `<div class="data-card">${this.renderHTML(item, false)}</div>`;
                         }
                     });

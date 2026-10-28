@@ -4,9 +4,10 @@
 const CharacterTemplate = {
     
     render(entry, container) {
-        // 1. Main Title = Folder Name
-        const folderName = entry.id.split('/').pop();
-        const title = folderName.charAt(0).toUpperCase() + folderName.slice(1);
+        // 1. Main Title = Character Name (or fallback to Folder Name)
+        const pathStr = entry.folderPath || entry.id;
+        const folderName = pathStr.split('/').pop();
+        const title = entry.data.name || (folderName.charAt(0).toUpperCase() + folderName.slice(1));
         
         // 2. Prepare Images
         const bannerHTML = entry.banner 
@@ -166,7 +167,7 @@ const CharacterTemplate = {
             
             <!-- BLOCK 4: GALLERY -->
             <div class="char-module-box">
-                ${typeof GalleryTemplate !== 'undefined' ? GalleryTemplate.renderHTML(entry.images, entry.id, entry.galleryMetadata) : ''}
+                ${typeof GalleryTemplate !== 'undefined' ? GalleryTemplate.renderHTML(entry.images, entry.folderPath || entry.id) : ''}
             </div>
         `;
 
@@ -201,7 +202,8 @@ const CharacterTemplate = {
                         await fetch('/api/open-folder', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ targetPath: entry.id }) // Opens the root folder of the character
+                            // FIX: Pass the physical folderPath so the OS knows which directory to open
+                            body: JSON.stringify({ targetPath: entry.folderPath || entry.id }) 
                         });
                     } catch (error) {
                         console.error("[Character Template] Error opening folder:", error);

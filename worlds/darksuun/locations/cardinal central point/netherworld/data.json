@@ -1,0 +1,39 @@
+{
+  "id": "b856bb42",
+  "type": "lore",
+  "name": "netherworld",
+  "aliases": [
+    "Netherworld",
+    "The Netherworld"
+  ],
+  "sections": [
+    {
+      "layout": "hero",
+      "title": "THE NETHERWORLD",
+      "images": [],
+      "background": "unnamed___2026_10_21T095829.008.png",
+      "text": "Beneath the immense crater lies an extensive network of caves and chambers teeming with life and diverse ecosystems. Each major chamber sustains its own unique environment, with a distinct level of danger determined by environmental conditions and the creatures that inhabit it.\n\nAlthough certain areas are considered relatively safe, the vast majority of the underworld is extremely hostile to ordinary humans. For most, venturing into these depths inevitably results in certain death.\n\nThere is an immense number of chambers and regions, and many hidden recesses remain undiscovered. Nevertheless, the underworld can be subdivided into ten realms, each ruled by a Realm Protector.\n\nEach Realm Protector safeguards hopes and dreams of the realm’s inhabitants, acting as both guardian and warden of their inner worlds.\n\nThe underworld stretches to the deepest reaches below, and it is said to surpass 7.000 meters in depth. \n\nyou can se a full view of the netherworld map here."
+    },
+    {
+      "layout": "adaptive",
+      "title": "",
+      "images": [
+        "unnamed___2026_10_21T095829.008.png"
+      ],
+      "background": "unnamed___2026_10_21T185722.178.png",
+      "text": "Beneath the immense crater lies an extensive network of caves and chambers teeming with life and diverse ecosystems. Each major chamber sustains its own unique environment, with a distinct level of danger determined by environmental conditions and the creatures that inhabit it.\n\nAlthough certain areas are considered relatively safe, the vast majority of the underworld is extremely hostile to ordinary humans. For most, venturing into these depths inevitably results in certain death.\n\nThere is an immense number of chambers and regions, and many hidden recesses remain undiscovered. Nevertheless, the underworld can be subdivided into ten realms, each ruled by a Realm Protector.\n\nEach Realm Protector safeguards hopes and dreams of the realm’s inhabitants, acting as both guardian and warden of their inner worlds.\n\nThe underworld stretches to the deepest reaches below, and it is said to surpass 7.000 meters in depth. \n\nyou can se a full view of the netherworld map here."
+    }
+  ],
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#1f140a",
+    "#7d4205",
+    "#f0ac54",
+    "#d4d4d4",
+    "#5d2f04",
+    "#ffffff"
+  ]
+}

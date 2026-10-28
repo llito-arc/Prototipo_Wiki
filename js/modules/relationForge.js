@@ -272,7 +272,7 @@ const RelationForge = {
                 .rf-global-bar { display: flex; gap: 15px; background: var(--bg-dark); padding: 15px; border-radius: 8px; border: 1px solid var(--border); align-items: center; }
             </style>
             
-            <div id="forge-modal" class="rf-overlay theme-target">
+            <div id="forge-modal" class="rf-overlay">
                 <div class="rf-modal">
                     <div class="rf-header">
                         <h2 style="margin: 0; color: var(--accent);">🤝 Visual Relationship Management</h2>

@@ -5,37 +5,37 @@
   "aliases": [],
   "relationships": [
     {
-      "target_id": "worlds/darksuun/characters/rufus",
+      "target_id": "rufubeds",
       "category": "good",
       "label": "known",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/nathan",
+      "target_id": "fed98b1f",
       "category": "best",
       "label": "Learner",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/rotes",
+      "target_id": "6805b761",
       "category": "good",
       "label": "known",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/sara",
+      "target_id": "a4484992",
       "category": "good",
       "label": "known",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/warbis",
+      "target_id": "f39a1b70",
       "category": "neutral",
       "label": "known",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/rebecca",
+      "target_id": "afa3b03e",
       "category": "good",
       "label": "known",
       "context": ""

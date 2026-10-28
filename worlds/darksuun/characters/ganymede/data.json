@@ -5,31 +5,31 @@
   "aliases": [],
   "relationships": [
     {
-      "target_id": "worlds/darksuun/characters/nathan",
+      "target_id": "fed98b1f",
       "category": "good",
       "label": "Master",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/rotes",
+      "target_id": "6805b761",
       "category": "good",
       "label": "Master",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/sara",
+      "target_id": "a4484992",
       "category": "neutral",
       "label": "known",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/warbis",
+      "target_id": "f39a1b70",
       "category": "neutral",
       "label": "known",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/leonelias",
+      "target_id": "c0b278a1",
       "category": "good",
       "label": "known",
       "context": ""

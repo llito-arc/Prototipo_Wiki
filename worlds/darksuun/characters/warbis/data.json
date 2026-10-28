@@ -5,37 +5,37 @@
   "aliases": [],
   "relationships": [
     {
-      "target_id": "worlds/darksuun/characters/nathan",
+      "target_id": "fed98b1f",
       "label": "best friend",
       "context": "",
       "category": "best"
     },
     {
-      "target_id": "worlds/darksuun/characters/sara",
+      "target_id": "a4484992",
       "label": "friend",
       "context": "",
       "category": "good"
     },
     {
-      "target_id": "worlds/darksuun/characters/rotes",
+      "target_id": "6805b761",
       "label": "friend",
       "context": "",
       "category": "good"
     },
     {
-      "target_id": "worlds/darksuun/characters/rufus",
+      "target_id": "rufubeds",
       "category": "good",
       "label": "friend-of-nathan",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/adair",
+      "target_id": "06417b18",
       "category": "neutral",
       "label": "known",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/ganymede",
+      "target_id": "278a4cf5",
       "category": "neutral",
       "label": "known",
       "context": ""

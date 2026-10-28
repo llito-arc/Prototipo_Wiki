@@ -20,8 +20,9 @@ const ThemeManager = {
 
         // PHASE 2: Advanced Local Style (style.js inside the entry's folder)
         if (entry.hasCustomStyle) {
-            console.log(`[Theme] Phase 2: Loading Advanced Local Style -> ${entry.id}/style.js`);
-            this.loadDynamicScript(`/${entry.id}/style.js`);
+            const folderStr = entry.folderPath || entry.id;
+            console.log(`[Theme] Phase 2: Loading Advanced Local Style -> ${folderStr}/style.js`);
+            this.loadDynamicScript(`/${folderStr}/style.js`);
             return;
         }
 

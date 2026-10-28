@@ -56,7 +56,8 @@ const RelationWeb = {
             
             this.availableWorlds.clear();
             this.allEntries.forEach(entry => {
-                const parts = entry.id.split('/');
+                const pathStr = entry.folderPath || entry.id;
+                const parts = pathStr.split('/');
                 if (parts[0] === 'worlds' && parts[1]) {
                     this.availableWorlds.add(parts[1].toLowerCase().trim());
                 }
@@ -80,6 +81,8 @@ const RelationWeb = {
 
     formatName(id) {
         if (!id) return 'Unknown';
+        const found = this.allEntries.find(e => e.id === id);
+        if (found && found.name) return found.name;
         const rawName = id.split('/').pop().replace(/[-_]/g, ' ');
         return rawName.charAt(0).toUpperCase() + rawName.slice(1);
     },
@@ -267,13 +270,18 @@ const RelationWeb = {
         }
 
         // 3. Apply Filters (World, Hide, Isolate)
+        const entryMap = {};
+        this.allEntries.forEach(e => entryMap[e.id] = e);
+
         const filteredEdges = rawEdges.filter(e => {
             if (this.hiddenNodes.has(e.from) || this.hiddenNodes.has(e.to)) return false;
             if (allowedNodes && (!allowedNodes.has(e.from) || !allowedNodes.has(e.to))) return false;
             
             if (worldFilter !== 'all') {
                 const targetStr = `worlds/${worldFilter}/`;
-                if (!e.from.includes(targetStr) && !e.to.includes(targetStr)) return false;
+                const fromPath = entryMap[e.from]?.folderPath || '';
+                const toPath = entryMap[e.to]?.folderPath || '';
+                if (!fromPath.includes(targetStr) && !toPath.includes(targetStr)) return false;
             }
             return true;
         });
@@ -461,7 +469,7 @@ const RelationWeb = {
                 .hidden { display: none !important; }
             </style>
             
-            <div id="rw-modal" class="rw-overlay theme-target">
+            <div id="rw-modal" class="rw-overlay">
                 <div class="rw-modal">
                     <div class="rw-header">
                         <div style="display: flex; align-items: center; gap: 20px;">

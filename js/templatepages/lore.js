@@ -18,7 +18,6 @@ const LoreTemplate = {
         const getImagePath = (filename) => {
             if (!filename || filename.trim() === '') return null;
             
-            // THE FIX: We must extract the string path from the object before checking .endsWith()
             const found = allImgs.find(img => {
                 const pathStr = typeof img === 'string' ? img : img.fullPath;
                 return pathStr.endsWith(filename);
@@ -28,7 +27,8 @@ const LoreTemplate = {
                 const finalPath = typeof found === 'string' ? found : found.fullPath;
                 return `/${finalPath}`;
             }
-            return `/${entry.id}/${filename}`;
+            // FIX: Use physical folderPath for image fallback
+            return `/${entry.folderPath || entry.id}/${filename}`;
         };
 
         // Procesar las secciones

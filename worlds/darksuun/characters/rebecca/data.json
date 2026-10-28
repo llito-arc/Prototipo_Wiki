@@ -8,19 +8,19 @@
   ],
   "relationships": [
     {
-      "target_id": "worlds/darksuun/characters/rufus",
+      "target_id": "rufubeds",
       "category": "best",
       "label": "married",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/nathan",
+      "target_id": "fed98b1f",
       "category": "good",
       "label": "friend",
       "context": ""
     },
     {
-      "target_id": "worlds/darksuun/characters/adair",
+      "target_id": "06417b18",
       "category": "good",
       "label": "known",
       "context": ""
