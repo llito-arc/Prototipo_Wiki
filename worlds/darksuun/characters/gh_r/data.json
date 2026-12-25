@@ -1,0 +1,74 @@
+{
+  "id": "d7a9e8f9",
+  "type": "character",
+  "name": "Ghör",
+  "aliases": [
+    "Ghor",
+    "God",
+    "Creator"
+  ],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "",
+      "label": "",
+      "context": ""
+    }
+  ],
+  "title": "",
+  "profile": {
+    "status": "",
+    "age": "",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "",
+    "species": "",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "",
+    "weight": "",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "99",
+    "agility": "99",
+    "constitution": "99",
+    "dexterity": "99",
+    "intellect": "7",
+    "perception": "99",
+    "sanity": "6",
+    "charisma": "6",
+    "magic": "99"
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#221a13",
+    "#543d1c",
+    "#b79c38",
+    "#fedd67",
+    "#140f0f",
+    "#ffffff"
+  ]
+}

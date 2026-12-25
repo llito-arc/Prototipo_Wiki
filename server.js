@@ -46,8 +46,12 @@ let rebuildTimeout;
 const watcher = chokidar.watch(path.join(__dirname, 'worlds'), {
     persistent: true,
     ignoreInitial: true,
-    ignorePermissionErrors: true, // Prevents Windows locking crashes
-    awaitWriteFinish: { stabilityThreshold: 500, pollInterval: 100 } 
+    ignorePermissionErrors: true,
+    usePolling: true,           // Releases Windows directory handles so you can delete/rename folders
+    interval: 1000,             // Checks for changes every 1 second
+    binaryInterval: 3000,       // Slower polling for any binary files
+    ignored: /[\/\\]images([\/\\]|$)/, // Skips polling artwork folders since triggerRebuild only needs data.json & dirs
+    awaitWriteFinish: { stabilityThreshold: 500, pollInterval: 100 }
 });
 
 const triggerRebuild = (event, changedPath) => {

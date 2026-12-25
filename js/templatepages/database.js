@@ -45,10 +45,9 @@ const DatabaseTemplate = {
         this.container.innerHTML = `<h2 style="color: var(--text-main); text-align: center; margin-top: 50px;">Scanning Database...</h2>`;
 
         try {
-            const response = await fetch('/api/database');
+            const response = await fetch(`/api/database?t=${Date.now()}`);
             this.allEntries = await response.json();
-            // Sort alphabetically by Name instead of random Hash ID
-            this.allEntries.sort((a, b) => a.name.localeCompare(b.name));
+            this.allEntries.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
             
             // 3. Auto-harvest unique Types and Worlds using folderPath
             this.allEntries.forEach(entry => {
@@ -174,7 +173,7 @@ const DatabaseTemplate = {
         `;
 
         // Restore focus to the search bar so typing isn't interrupted
-        const searchInput = document.getElementById('db-search-input');
+        const searchInput = this.container.querySelector('.db-search');
         if (searchInput && this.searchText !== '') {
             searchInput.focus();
             const val = searchInput.value;
@@ -184,22 +183,22 @@ const DatabaseTemplate = {
     },
 
     renderGrid() {
-        const gridEl = document.getElementById('db-live-grid');
+        const gridEl = this.container ? this.container.querySelector('.db-grid') : null;
         if (!gridEl) return;
 
         const searchTerms = this.searchText.toLowerCase().split(/\s+/).filter(t => t.length > 0);
 
         const filtered = this.allEntries.filter(char => {
             const charType = (char.raw && char.raw.type) ? char.raw.type.toLowerCase() : '';
-            const pathStr = char.folderPath || char.id;
+            const pathStr = char.folderPath || char.id || '';
             const parts = pathStr.split('/');
             const charWorld = (parts[0] === 'worlds' && parts[1]) ? parts[1].toLowerCase() : '';
 
             // 1. Multi-Term Search Match
             const textMatch = searchTerms.every(term => 
-                char.name.toLowerCase().includes(term) || 
-                char.baseName.toLowerCase().includes(term) || 
-                char.id.toLowerCase().includes(term) ||
+                (char.name || '').toLowerCase().includes(term) || 
+                (char.baseName || '').toLowerCase().includes(term) || 
+                (char.id || '').toLowerCase().includes(term) ||
                 pathStr.toLowerCase().includes(term) ||
                 charType.includes(term) ||
                 charWorld.includes(term)

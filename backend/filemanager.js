@@ -136,7 +136,7 @@ router.post('/upload-bulk', (req, res) => {
     }
 });
 
-// --- BATCH DISTRIBUTE ARTWORK (EXIF Hardened) ---
+// --- BATCH DISTRIBUTE ARTWORK (EXIF Hardened & ID-Aware) ---
 router.post('/distribute-artwork', async (req, res) => {
     const { targets, images, metadata } = req.body;
     
@@ -144,12 +144,26 @@ router.post('/distribute-artwork', async (req, res) => {
         return res.status(400).json({ error: "Invalid routing data provided." });
     }
 
+    // Load global-index.json to translate Hash IDs into real folder paths
+    let globalDict = {};
+    const dictPath = path.join(rootDir, 'resources', 'global-index.json');
+    if (fs.existsSync(dictPath)) {
+        try {
+            globalDict = JSON.parse(fs.readFileSync(dictPath, 'utf-8'));
+        } catch (e) {
+            console.error("[Server] Failed to read global-index.json:", e);
+        }
+    }
+
     try {
-        for (const targetPath of targets) {
-            const cleanRelPath = decodeURIComponent(targetPath).replace(/^[/\\]+/, '');
-            const targetBaseDir = cleanRelPath.startsWith('worlds')
-                ? path.join(rootDir, cleanRelPath)
-                : path.join(rootDir, 'worlds', cleanRelPath);
+        for (const target of targets) {
+            const rawTarget = decodeURIComponent(target).replace(/^[/\\]+/, '');
+            const dictEntry = globalDict[rawTarget] || globalDict[rawTarget.toLowerCase()];
+            const resolvedPath = dictEntry ? dictEntry.path : rawTarget;
+
+            const targetBaseDir = resolvedPath.startsWith('worlds')
+                ? path.join(rootDir, resolvedPath)
+                : path.join(rootDir, 'worlds', resolvedPath);
 
             const imagesDir = path.join(targetBaseDir, 'images');
             if (!fs.existsSync(imagesDir)) fs.mkdirSync(imagesDir, { recursive: true });
@@ -157,14 +171,17 @@ router.post('/distribute-artwork', async (req, res) => {
             for (const img of images) {
                 if (!img.data || !img.filename) continue;
 
-                const base64Data = img.data.replace(/^data:image\/\w+;base64,/, "");
+                // Strip any data:*/*;base64, prefix so non-images and SVGs don't corrupt
+                const base64Data = img.data.includes(';base64,')
+                    ? img.data.split(';base64,').pop()
+                    : img.data;
                 const buffer = Buffer.from(base64Data, 'base64');
                 const safeFilename = path.basename(img.filename);
                 const fullImagePath = path.join(imagesDir, safeFilename);
                 
                 fs.writeFileSync(fullImagePath, buffer);
                 
-                // Inject EXIF immediately during batch uploads
+                // Inject EXIF if supported by the file format
                 const exifPayload = {};
                 const extraArgs = ['-overwrite_original'];
 
@@ -179,7 +196,11 @@ router.post('/distribute-artwork', async (req, res) => {
                 }
                 
                 if (Object.keys(exifPayload).length > 0 || extraArgs.length > 1) {
-                    await exiftool.write(fullImagePath, exifPayload, extraArgs);
+                    try {
+                        await exiftool.write(fullImagePath, exifPayload, extraArgs);
+                    } catch (exifErr) {
+                        console.warn(`[Server] Skipped EXIF for ${safeFilename} (unsupported format).`);
+                    }
                     
                     if (metadata && metadata.creation_date) {
                         try {
@@ -189,13 +210,13 @@ router.post('/distribute-artwork', async (req, res) => {
                     }
                 }
             }
-            console.log(`[Server] 🖼️ Successfully distributed artwork, EXIF, & OS Dates to: ${targetBaseDir}`);
+            console.log(`[Server] Successfully distributed files to: ${targetBaseDir}`);
         }
 
         res.json({ success: true });
     } catch (error) {
-        console.error("[Server] Error distributing images:", error);
-        res.status(500).json({ error: error.message || "Error saving images across targets." });
+        console.error("[Server] Error distributing files:", error);
+        res.status(500).json({ error: error.message || "Error saving files across targets." });
     }
 });
 

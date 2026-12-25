@@ -30,8 +30,8 @@ const BatchUploader = {
                         <div style="flex: 1; padding: 20px; border-right: 1px solid var(--border); display: flex; flex-direction: column;">
                             <div id="bu-dropzone" style="flex: 1; border: 2px dashed var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-direction: column; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.02);">
                                 <div style="font-size: 3rem;">📥</div>
-                                <div>Click or Drag & Drop Images Here</div>
-                                <input type="file" id="bu-file-input" multiple accept="image/*" style="display: none;">
+                                <div>Click, Drag & Drop (Files, Folders, Web Images), or Press Ctrl+V</div>
+                                <input type="file" id="bu-file-input" multiple style="display: none;">
                             </div>
                             <div id="bu-preview-list" style="margin-top: 15px; max-height: 200px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 10px;"></div>
                         </div>
@@ -80,40 +80,180 @@ const BatchUploader = {
             dropzone.style.background = 'rgba(255,255,255,0.1)';
         };
         dropzone.ondragleave = () => dropzone.style.background = 'rgba(255,255,255,0.02)';
-        
-        dropzone.ondrop = (e) => {
+
+        dropzone.ondrop = async (e) => {
             e.preventDefault();
             dropzone.style.background = 'rgba(255,255,255,0.02)';
-            if (e.dataTransfer.files) this.handleFiles(e.dataTransfer.files);
+            await this.handleDrop(e.dataTransfer);
         };
 
-        fileInput.onchange = (e) => this.handleFiles(e.target.files);
+        fileInput.onchange = (e) => {
+            this.handleFiles(e.target.files);
+            fileInput.value = ''; // Allow re-selecting the same file
+        };
+
+        // Global Ctrl+V listener while modal is open
+        this._pasteHandler = (e) => this.handlePaste(e);
+        window.addEventListener('paste', this._pasteHandler);
     },
 
     handleFiles(files) {
-        for (let i = 0; i < files.length; i++) {
-            if (files[i].type.startsWith('image/')) {
-                this.selectedFiles.push(files[i]);
+        const list = Array.from(files);
+        list.forEach((file, idx) => {
+            // Give unique names to raw clipboard screenshots (which browsers name "image.png")
+            if (!file.name || file.name === 'image.png' || file.name === 'blob') {
+                const ext = (file.type.split('/')[1] || 'png').split('+')[0];
+                const uniqueName = `pasted_${Date.now()}_${idx}.${ext}`;
+                file = new File([file], uniqueName, { type: file.type, lastModified: Date.now() });
             }
-        }
+            this.selectedFiles.push(file);
+        });
         this.renderPreviews();
     },
+
+    async handleDrop(dt) {
+        // 1. Check for dropped files or folders
+        if (dt.items && dt.items.length > 0) {
+            const entries = Array.from(dt.items)
+                .map(item => item.webkitGetAsEntry ? item.webkitGetAsEntry() : null)
+                .filter(Boolean);
+
+            if (entries.length > 0) {
+                const collected = [];
+                for (const entry of entries) {
+                    await this.traverseFileTree(entry, collected);
+                }
+                if (collected.length > 0) {
+                    this.handleFiles(collected);
+                    return;
+                }
+            }
+        }
+
+        // 2. Fallback to standard file list
+        if (dt.files && dt.files.length > 0) {
+            this.handleFiles(dt.files);
+            return;
+        }
+
+        // 3. Check for images dragged directly from another browser tab
+        const html = dt.getData('text/html');
+        const imgMatch = html && html.match(/<img[^>]+src=["']([^"']+)["']/i);
+        const uri = (imgMatch && imgMatch[1]) || dt.getData('text/uri-list') || dt.getData('text/plain');
+
+        if (uri && (uri.startsWith('http') || uri.startsWith('data:'))) {
+            await this.ingestUrl(uri.split('\n')[0].trim());
+        }
+    },
+
+    async handlePaste(e) {
+        const cd = e.clipboardData;
+        if (!cd) return;
+
+        // 1. Check for pasted files or raw screenshots
+        const pastedFiles = [];
+        for (const item of cd.items) {
+            if (item.kind === 'file') {
+                const file = item.getAsFile();
+                if (file) pastedFiles.push(file);
+            }
+        }
+
+        if (pastedFiles.length > 0) {
+            e.preventDefault();
+            this.handleFiles(pastedFiles);
+            return;
+        }
+
+        // 2. Do not hijack normal text paste if typing inside an input/textarea
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+        // 3. Check for pasted URLs or Data URIs
+        const text = cd.getData('text/plain')?.trim();
+        if (text && (text.startsWith('http://') || text.startsWith('https://') || text.startsWith('data:'))) {
+            e.preventDefault();
+            await this.ingestUrl(text);
+        }
+    },
+
+    async traverseFileTree(entry, outputArray) {
+        if (entry.isFile) {
+            await new Promise((resolve) => {
+                entry.file(file => {
+                    outputArray.push(file);
+                    resolve();
+                }, () => resolve());
+            });
+        } else if (entry.isDirectory) {
+            const reader = entry.createReader();
+            const readBatch = () => new Promise((resolve) => {
+                reader.readEntries(async (entries) => {
+                    if (!entries.length) return resolve();
+                    for (const child of entries) {
+                        await this.traverseFileTree(child, outputArray);
+                    }
+                    await readBatch(); // Continue until directory is exhausted
+                    resolve();
+                }, () => resolve());
+            });
+            await readBatch();
+        }
+    },
+
+    async ingestUrl(url) {
+        try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const blob = await res.blob();
+
+            const ext = (blob.type.split('/')[1] || 'bin').split('+')[0];
+            let name = url.startsWith('data:')
+                ? `pasted_${Date.now()}.${ext}`
+                : decodeURIComponent(url.split('/').pop().split('?')[0]) || `web_${Date.now()}.${ext}`;
+
+            if (!name.includes('.')) name += `.${ext}`;
+
+            const file = new File([blob], name, { type: blob.type });
+            this.handleFiles([file]);
+        } catch (err) {
+            console.error("Failed to fetch URL directly:", err);
+            alert("Could not grab that web file directly (likely blocked by CORS). Right-click -> 'Copy Image' and press Ctrl+V instead.");
+        }
+    },
+
+    
 
     renderPreviews() {
         const container = document.getElementById('bu-preview-list');
         container.innerHTML = '';
+
         this.selectedFiles.forEach((file, index) => {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const item = document.createElement('div');
-                item.style.cssText = 'position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border);';
+            const item = document.createElement('div');
+            item.title = file.name;
+            item.style.cssText = 'position: relative; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); background: var(--bg-dark); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4px; box-sizing: border-box;';
+
+            const removeBtn = `<div onclick="BatchUploader.removeFile(${index})" style="position: absolute; top: 0; right: 0; background: #cc3333; color: white; cursor: pointer; width: 18px; height: 18px; text-align: center; line-height: 18px; font-weight: bold; font-size: 12px; z-index: 2;">×</div>`;
+
+            if (file.type && file.type.startsWith('image/')) {
+                item.innerHTML = removeBtn;
+                const img = document.createElement('img');
+                img.style.cssText = 'position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;';
+                item.appendChild(img);
+
+                const reader = new FileReader();
+                reader.onload = (e) => { img.src = e.target.result; };
+                reader.readAsDataURL(file);
+            } else {
+                const ext = file.name.includes('.') ? file.name.split('.').pop().toUpperCase().slice(0, 5) : 'FILE';
                 item.innerHTML = `
-                    <img src="${e.target.result}" style="width: 100%; height: 100%; object-fit: cover;">
-                    <div onclick="BatchUploader.removeFile(${index})" style="position: absolute; top: 0; right: 0; background: red; color: white; cursor: pointer; width: 20px; height: 20px; text-align: center; line-height: 20px; font-weight: bold; font-size: 12px;">×</div>
+                    ${removeBtn}
+                    <span style="color: var(--accent); font-weight: bold; font-size: 0.75rem;">.${ext}</span>
+                    <span style="color: #888; font-size: 0.6rem; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${file.name}</span>
                 `;
-                container.appendChild(item);
-            };
-            reader.readAsDataURL(file);
+            }
+
+            container.appendChild(item);
         });
     },
 
@@ -140,9 +280,12 @@ const BatchUploader = {
         const container = document.getElementById('bu-target-list');
         container.innerHTML = '';
         this.targetIds.forEach((id, index) => {
-            const rawName = id.split('/').pop().replace(/[-_]/g, ' ');
-            const cleanName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-            
+            let cleanName = id;
+            if (typeof DatabaseTemplate !== 'undefined' && DatabaseTemplate.allEntries) {
+                const match = DatabaseTemplate.allEntries.find(e => e.id === id);
+                if (match && match.name) cleanName = match.name;
+            }
+
             const pill = document.createElement('div');
             pill.style.cssText = 'background: rgba(255,255,255,0.1); border: 1px solid var(--accent); padding: 5px 10px; border-radius: 15px; font-size: 0.85rem; display: flex; align-items: center; gap: 8px;';
             pill.innerHTML = `
@@ -246,7 +389,7 @@ const BatchUploader = {
     },
 
     async submitFiles() {
-        if (this.selectedFiles.length === 0) return alert("Please select at least one image.");
+        if (this.selectedFiles.length === 0) return alert("Please select at least one file.");
         if (this.targetIds.length === 0) return alert("Please select at least one destination character.");
 
         const btn = document.getElementById('bu-submit-btn');
@@ -261,7 +404,6 @@ const BatchUploader = {
             software: document.getElementById('bu-software').value.trim()
         };
 
-        // Convert files to Base64, processing the background if requested
         const base64Files = await Promise.all(this.selectedFiles.map(file => {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -269,9 +411,11 @@ const BatchUploader = {
                     let finalData = e.target.result;
                     let finalName = file.name;
 
-                    if (useWand) {
+                    // Only apply background removal to static images (skip videos, GIFs, PSDs, etc.)
+                    const isStaticImage = file.type && file.type.startsWith('image/') && file.type !== 'image/gif';
+                    if (useWand && isStaticImage) {
                         finalData = await this.applyMagicWand(finalData);
-                        finalName = finalName.replace(/\.[^/.]+$/, "") + ".png"; // Force PNG extension
+                        finalName = finalName.replace(/\.[^/.]+$/, "") + ".png";
                     }
                     resolve({ filename: finalName, data: finalData });
                 };
@@ -287,23 +431,27 @@ const BatchUploader = {
             });
 
             if (response.ok) {
-                alert("Artwork successfully distributed!");
+                alert("Files successfully distributed!");
                 this.close();
             } else {
                 const err = await response.json();
                 alert("Upload failed: " + (err.error || "Unknown error"));
-                btn.textContent = 'Distribute Artwork 🚀';
+                btn.textContent = 'Distribute Artwork';
                 btn.disabled = false;
             }
         } catch (error) {
             console.error("Upload error:", error);
             alert("Connection error.");
-            btn.textContent = 'Distribute Artwork 🚀';
+            btn.textContent = 'Distribute Artwork';
             btn.disabled = false;
         }
     },
 
     close() {
+        if (this._pasteHandler) {
+            window.removeEventListener('paste', this._pasteHandler);
+            this._pasteHandler = null;
+        }
         const modal = document.getElementById('batch-upload-modal');
         if (modal) modal.remove();
     }

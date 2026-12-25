@@ -1,0 +1,70 @@
+{
+  "id": "e6866b9d",
+  "type": "character",
+  "name": "Apolo",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "",
+      "label": "",
+      "context": ""
+    }
+  ],
+  "title": "",
+  "profile": {
+    "status": "",
+    "age": "",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "",
+    "species": "",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "",
+    "weight": "",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "",
+    "agility": "",
+    "constitution": "",
+    "dexterity": "",
+    "intellect": "",
+    "perception": "",
+    "sanity": "",
+    "charisma": "",
+    "magic": ""
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#292929",
+    "#424c52ba",
+    "#569cd6",
+    "#d4d4d4",
+    "#5294c7",
+    "#ffffff"
+  ]
+}

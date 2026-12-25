@@ -2,7 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-//const { getImagesRecursively, rebuildGlobalDictionary } = require('./helpers');
+const { rebuildGlobalDictionary } = require('./helpers');
 
 const router = express.Router();
 const rootDir = path.join(__dirname, '..');
@@ -206,8 +206,8 @@ router.get('/folders', (req, res) => {
             if (fs.statSync(fullPath).isDirectory()) {
                 if (!fs.existsSync(path.join(fullPath, 'data.json'))) {
                     folders.push(path.relative(rootDir, fullPath).replace(/\\/g, '/'));
-                    scanFolders(fullPath);
                 }
+                scanFolders(fullPath); // Recurse into subdirectories
             }
         });
     }
@@ -254,7 +254,42 @@ router.post('/create-entry', (req, res) => {
     }
 });
 
-// --- ENDPOINT: Batch Relationship Forge ---
+router.post('/save-story', (req, res) => {
+    const { folderPath, content } = req.body;
+    if (!folderPath || typeof content !== 'string') {
+        return res.status(400).json({ error: 'Missing folderPath or content' });
+    }
+
+    const cleanPath = folderPath.replace(/^\/+|\/+$/g, '');
+    const dirPath = path.join(__dirname, '..', cleanPath);
+    const filePath = path.join(dirPath, 'story.md');
+    const backupDir = path.join(dirPath, '.backups');
+
+    try {
+        // 1. Crear backup del story.md actual antes de sobrescribir
+        if (fs.existsSync(filePath)) {
+            if (!fs.existsSync(backupDir)) fs.mkdirSync(backupDir, { recursive: true });
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+            fs.copyFileSync(filePath, path.join(backupDir, `story_${stamp}.md`));
+
+            // Mantener solo los últimos 15 backups
+            const backups = fs.readdirSync(backupDir)
+                .filter(f => f.startsWith('story_') && f.endsWith('.md'))
+                .sort();
+            while (backups.length > 15) {
+                fs.unlinkSync(path.join(backupDir, backups.shift()));
+            }
+        }
+
+        // 2. Escribir la nueva versión
+        fs.writeFileSync(filePath, content, 'utf-8');
+        res.json({ success: true });
+    } catch (err) {
+        console.error('[Save Story] Error:', err);
+        res.status(500).json({ error: 'Failed to write story.md' });
+    }
+});
+
 // --- ENDPOINT: Batch Relationship Forge ---
 router.post('/batch-relationships', (req, res) => {
     const { updates, overwrite } = req.body;

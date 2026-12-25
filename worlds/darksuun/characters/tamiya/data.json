@@ -1,0 +1,70 @@
+{
+  "id": "20ea0201",
+  "type": "character",
+  "name": "Tamiya",
+  "aliases": [],
+  "relationships": [
+    {
+      "target_id": "",
+      "category": "",
+      "label": "",
+      "context": ""
+    }
+  ],
+  "title": "",
+  "profile": {
+    "status": "",
+    "age": "",
+    "date_of_birth": "",
+    "place_of_birth": "",
+    "gender": "",
+    "species": "",
+    "occupation": "",
+    "family": ""
+  },
+  "appearance": {
+    "height": "",
+    "weight": "",
+    "blood_type": "",
+    "hair": "",
+    "eyes": "",
+    "skin": "",
+    "distinctive": ""
+  },
+  "psychology": {
+    "personality": "",
+    "energy_levels": "",
+    "motivation": "",
+    "goals": "",
+    "favorite_animal": "",
+    "favorite_color": ""
+  },
+  "combat": {
+    "weapons": "",
+    "gear": "",
+    "skills": ""
+  },
+  "stats": {
+    "strength": "",
+    "agility": "",
+    "constitution": "",
+    "dexterity": "",
+    "intellect": "",
+    "perception": "",
+    "sanity": "",
+    "charisma": "",
+    "magic": ""
+  },
+  "extra_trivia": [],
+  "notes": "",
+  "developer_comments": "",
+  "global_style": "",
+  "palette": [
+    "#121212",
+    "#1c1c1c",
+    "#f12166",
+    "#667cac",
+    "#48587f7a",
+    "#ffffff"
+  ]
+}

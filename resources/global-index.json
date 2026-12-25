@@ -19,6 +19,81 @@
     "name": "Adair Inoue",
     "path": "worlds/darksuun/characters/adair"
   },
+  "f66aa16e": {
+    "id": "f66aa16e",
+    "name": "Amina",
+    "path": "worlds/darksuun/characters/amina"
+  },
+  "worlds/darksuun/characters/amina": {
+    "id": "f66aa16e",
+    "name": "Amina",
+    "path": "worlds/darksuun/characters/amina"
+  },
+  "amina": {
+    "id": "f66aa16e",
+    "name": "Amina",
+    "path": "worlds/darksuun/characters/amina"
+  },
+  "80641f02": {
+    "id": "80641f02",
+    "name": "Anouk",
+    "path": "worlds/darksuun/characters/anouk"
+  },
+  "worlds/darksuun/characters/anouk": {
+    "id": "80641f02",
+    "name": "Anouk",
+    "path": "worlds/darksuun/characters/anouk"
+  },
+  "anouk": {
+    "id": "80641f02",
+    "name": "Anouk",
+    "path": "worlds/darksuun/characters/anouk"
+  },
+  "e6866b9d": {
+    "id": "e6866b9d",
+    "name": "Apolo",
+    "path": "worlds/darksuun/characters/apolo"
+  },
+  "worlds/darksuun/characters/apolo": {
+    "id": "e6866b9d",
+    "name": "Apolo",
+    "path": "worlds/darksuun/characters/apolo"
+  },
+  "apolo": {
+    "id": "e6866b9d",
+    "name": "Apolo",
+    "path": "worlds/darksuun/characters/apolo"
+  },
+  "7b5fe605": {
+    "id": "7b5fe605",
+    "name": "Asuhura",
+    "path": "worlds/darksuun/characters/asuhura"
+  },
+  "worlds/darksuun/characters/asuhura": {
+    "id": "7b5fe605",
+    "name": "Asuhura",
+    "path": "worlds/darksuun/characters/asuhura"
+  },
+  "asuhura": {
+    "id": "7b5fe605",
+    "name": "Asuhura",
+    "path": "worlds/darksuun/characters/asuhura"
+  },
+  "1495d9bd": {
+    "id": "1495d9bd",
+    "name": "Bardon",
+    "path": "worlds/darksuun/characters/bardon"
+  },
+  "worlds/darksuun/characters/bardon": {
+    "id": "1495d9bd",
+    "name": "Bardon",
+    "path": "worlds/darksuun/characters/bardon"
+  },
+  "bardon": {
+    "id": "1495d9bd",
+    "name": "Bardon",
+    "path": "worlds/darksuun/characters/bardon"
+  },
   "eb40c9b9": {
     "id": "eb40c9b9",
     "name": "Ceres",
@@ -84,6 +159,71 @@
     "name": "ganymede",
     "path": "worlds/darksuun/characters/ganymede"
   },
+  "d7a9e8f9": {
+    "id": "d7a9e8f9",
+    "name": "Ghör",
+    "path": "worlds/darksuun/characters/gh_r"
+  },
+  "worlds/darksuun/characters/gh_r": {
+    "id": "d7a9e8f9",
+    "name": "Ghör",
+    "path": "worlds/darksuun/characters/gh_r"
+  },
+  "gh_r": {
+    "id": "d7a9e8f9",
+    "name": "Ghör",
+    "path": "worlds/darksuun/characters/gh_r"
+  },
+  "ghör": {
+    "id": "d7a9e8f9",
+    "name": "Ghör",
+    "path": "worlds/darksuun/characters/gh_r"
+  },
+  "ghor": {
+    "id": "d7a9e8f9",
+    "name": "Ghör",
+    "path": "worlds/darksuun/characters/gh_r"
+  },
+  "god": {
+    "id": "d7a9e8f9",
+    "name": "Ghör",
+    "path": "worlds/darksuun/characters/gh_r"
+  },
+  "creator": {
+    "id": "d7a9e8f9",
+    "name": "Ghör",
+    "path": "worlds/darksuun/characters/gh_r"
+  },
+  "b53f2493": {
+    "id": "b53f2493",
+    "name": "Shiko",
+    "path": "worlds/darksuun/characters/gh_r/shiko"
+  },
+  "worlds/darksuun/characters/gh_r/shiko": {
+    "id": "b53f2493",
+    "name": "Shiko",
+    "path": "worlds/darksuun/characters/gh_r/shiko"
+  },
+  "shiko": {
+    "id": "b53f2493",
+    "name": "Shiko",
+    "path": "worlds/darksuun/characters/gh_r/shiko"
+  },
+  "0b3ec0f6": {
+    "id": "0b3ec0f6",
+    "name": "Glenn",
+    "path": "worlds/darksuun/characters/glenn"
+  },
+  "worlds/darksuun/characters/glenn": {
+    "id": "0b3ec0f6",
+    "name": "Glenn",
+    "path": "worlds/darksuun/characters/glenn"
+  },
+  "glenn": {
+    "id": "0b3ec0f6",
+    "name": "Glenn",
+    "path": "worlds/darksuun/characters/glenn"
+  },
   "82f005c5": {
     "id": "82f005c5",
     "name": "Hanao",
@@ -134,6 +274,21 @@
     "name": "Katsumi",
     "path": "worlds/darksuun/characters/katsumi"
   },
+  "3bfa420c": {
+    "id": "3bfa420c",
+    "name": "Kemono",
+    "path": "worlds/darksuun/characters/kemono"
+  },
+  "worlds/darksuun/characters/kemono": {
+    "id": "3bfa420c",
+    "name": "Kemono",
+    "path": "worlds/darksuun/characters/kemono"
+  },
+  "kemono": {
+    "id": "3bfa420c",
+    "name": "Kemono",
+    "path": "worlds/darksuun/characters/kemono"
+  },
   "554c05ab": {
     "id": "554c05ab",
     "name": "Koko",
@@ -149,6 +304,21 @@
     "name": "Koko",
     "path": "worlds/darksuun/characters/koko"
   },
+  "a62ccf42": {
+    "id": "a62ccf42",
+    "name": "Kotoi",
+    "path": "worlds/darksuun/characters/kotoi"
+  },
+  "worlds/darksuun/characters/kotoi": {
+    "id": "a62ccf42",
+    "name": "Kotoi",
+    "path": "worlds/darksuun/characters/kotoi"
+  },
+  "kotoi": {
+    "id": "a62ccf42",
+    "name": "Kotoi",
+    "path": "worlds/darksuun/characters/kotoi"
+  },
   "c0b278a1": {
     "id": "c0b278a1",
     "name": "Leonelias",
@@ -163,6 +333,36 @@
     "id": "c0b278a1",
     "name": "Leonelias",
     "path": "worlds/darksuun/characters/leonelias"
+  },
+  "32ac8528": {
+    "id": "32ac8528",
+    "name": "Lua",
+    "path": "worlds/darksuun/characters/lua"
+  },
+  "worlds/darksuun/characters/lua": {
+    "id": "32ac8528",
+    "name": "Lua",
+    "path": "worlds/darksuun/characters/lua"
+  },
+  "lua": {
+    "id": "32ac8528",
+    "name": "Lua",
+    "path": "worlds/darksuun/characters/lua"
+  },
+  "c2bacb6d": {
+    "id": "c2bacb6d",
+    "name": "Mary",
+    "path": "worlds/darksuun/characters/mary"
+  },
+  "worlds/darksuun/characters/mary": {
+    "id": "c2bacb6d",
+    "name": "Mary",
+    "path": "worlds/darksuun/characters/mary"
+  },
+  "mary": {
+    "id": "c2bacb6d",
+    "name": "Mary",
+    "path": "worlds/darksuun/characters/mary"
   },
   "23e38dc7": {
     "id": "23e38dc7",
@@ -204,6 +404,21 @@
     "name": "Eru Mieruda",
     "path": "worlds/darksuun/characters/mieruda"
   },
+  "940e67fb": {
+    "id": "940e67fb",
+    "name": "Naccio",
+    "path": "worlds/darksuun/characters/naccio"
+  },
+  "worlds/darksuun/characters/naccio": {
+    "id": "940e67fb",
+    "name": "Naccio",
+    "path": "worlds/darksuun/characters/naccio"
+  },
+  "naccio": {
+    "id": "940e67fb",
+    "name": "Naccio",
+    "path": "worlds/darksuun/characters/naccio"
+  },
   "e8cbddb1": {
     "id": "e8cbddb1",
     "name": "Narer",
@@ -238,6 +453,36 @@
     "id": "fed98b1f",
     "name": "Nathan",
     "path": "worlds/darksuun/characters/nathan"
+  },
+  "575e9c9b": {
+    "id": "575e9c9b",
+    "name": "Netra",
+    "path": "worlds/darksuun/characters/netra"
+  },
+  "worlds/darksuun/characters/netra": {
+    "id": "575e9c9b",
+    "name": "Netra",
+    "path": "worlds/darksuun/characters/netra"
+  },
+  "netra": {
+    "id": "575e9c9b",
+    "name": "Netra",
+    "path": "worlds/darksuun/characters/netra"
+  },
+  "a2aa0fdd": {
+    "id": "a2aa0fdd",
+    "name": "Nikamyorim",
+    "path": "worlds/darksuun/characters/nikamyorim"
+  },
+  "worlds/darksuun/characters/nikamyorim": {
+    "id": "a2aa0fdd",
+    "name": "Nikamyorim",
+    "path": "worlds/darksuun/characters/nikamyorim"
+  },
+  "nikamyorim": {
+    "id": "a2aa0fdd",
+    "name": "Nikamyorim",
+    "path": "worlds/darksuun/characters/nikamyorim"
   },
   "302391de": {
     "id": "302391de",
@@ -354,6 +599,21 @@
     "name": "Sara",
     "path": "worlds/darksuun/characters/sara"
   },
+  "20ea0201": {
+    "id": "20ea0201",
+    "name": "Tamiya",
+    "path": "worlds/darksuun/characters/tamiya"
+  },
+  "worlds/darksuun/characters/tamiya": {
+    "id": "20ea0201",
+    "name": "Tamiya",
+    "path": "worlds/darksuun/characters/tamiya"
+  },
+  "tamiya": {
+    "id": "20ea0201",
+    "name": "Tamiya",
+    "path": "worlds/darksuun/characters/tamiya"
+  },
   "41b41913": {
     "id": "41b41913",
     "name": "Tenary",
@@ -368,6 +628,21 @@
     "id": "41b41913",
     "name": "Tenary",
     "path": "worlds/darksuun/characters/tenary"
+  },
+  "733c317e": {
+    "id": "733c317e",
+    "name": "Unknown",
+    "path": "worlds/darksuun/characters/unknown"
+  },
+  "worlds/darksuun/characters/unknown": {
+    "id": "733c317e",
+    "name": "Unknown",
+    "path": "worlds/darksuun/characters/unknown"
+  },
+  "unknown": {
+    "id": "733c317e",
+    "name": "Unknown",
+    "path": "worlds/darksuun/characters/unknown"
   },
   "126d46ec": {
     "id": "126d46ec",
@@ -453,6 +728,21 @@
     "id": "b18a12b0",
     "name": "Wokado",
     "path": "worlds/darksuun/characters/wokado"
+  },
+  "darksuun_story": {
+    "id": "darksuun_story",
+    "name": "darksuun",
+    "path": "worlds/darksuun"
+  },
+  "worlds/darksuun": {
+    "id": "darksuun_story",
+    "name": "darksuun",
+    "path": "worlds/darksuun"
+  },
+  "darksuun": {
+    "id": "darksuun_story",
+    "name": "darksuun",
+    "path": "worlds/darksuun"
   },
   "371b5109": {
     "id": "371b5109",
@@ -564,19 +854,19 @@
     "name": "Sunlion",
     "path": "worlds/wordy/characters/sunlion"
   },
-  "729cf602": {
-    "id": "729cf602",
-    "name": "His_best_friend_3",
-    "path": "worlds/wordy/characters/sunlion/his_best_friend_3"
+  "35bb095d": {
+    "id": "35bb095d",
+    "name": "Tara",
+    "path": "worlds/wordy/characters/tara"
   },
-  "worlds/wordy/characters/sunlion/his_best_friend_3": {
-    "id": "729cf602",
-    "name": "His_best_friend_3",
-    "path": "worlds/wordy/characters/sunlion/his_best_friend_3"
+  "worlds/wordy/characters/tara": {
+    "id": "35bb095d",
+    "name": "Tara",
+    "path": "worlds/wordy/characters/tara"
   },
-  "his_best_friend_3": {
-    "id": "729cf602",
-    "name": "His_best_friend_3",
-    "path": "worlds/wordy/characters/sunlion/his_best_friend_3"
+  "tara": {
+    "id": "35bb095d",
+    "name": "Tara",
+    "path": "worlds/wordy/characters/tara"
   }
 }

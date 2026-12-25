@@ -45,6 +45,18 @@ const dynamicTemplateHandlers = {
             container.innerHTML = '';
             LoreTemplate.render(entry, container);
         }
+    },
+    'world': (container, entry) => {
+        if (typeof TimelineTemplate !== 'undefined') {
+            container.innerHTML = '';
+            TimelineTemplate.render(entry, container);
+        }
+    },
+    'timeline': (container, entry) => {
+        if (typeof TimelineTemplate !== 'undefined') {
+            container.innerHTML = '';
+            TimelineTemplate.render(entry, container);
+        }
     }
 };
 
